@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,271 +7,256 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-  :root {
-    --ink:          #2a1540;
-    --paper:        #fdfaff;
-    --cream:        #ede5f8;
-    --accent:       #8540b8;
-    --accent-dark:  #6b2d96;
-    --accent-light: #f3e8ff;
-    --pink:         #c94fa0;
-    --pink-light:   #fce8f6;
-    --muted:        #8a6aab;
-    --border:       #d8c5ee;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+:root{--ink:#2a1540;--paper:#fdfaff;--cream:#ede5f8;--accent:#8540b8;--accent-dk:#6b2d96;--accent-lt:#f3e8ff;--pink:#c94fa0;--pink-lt:#fce8f6;--muted:#8a6aab;--border:#d8c5ee;--success:#1a7a4a;--success-bg:#e8f5ee}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
 
-  /* ── Header ── */
-  header { background: linear-gradient(135deg, #4a1070 0%, #8540b8 60%, #c94fa0 100%); padding: 1.4rem 1.75rem; }
-  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .header-left  { display: flex; align-items: center; gap: 1rem; }
-  .header-logo  { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; border-radius: 12px; background: rgba(255,255,255,.15); padding: 4px; }
-  .header-label { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 500; margin-bottom: 3px; }
-  header h1     { font-family: 'DM Serif Display', serif; font-size: clamp(16px,4vw,22px); font-weight: 400; color: #fff; }
-  header p      { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 3px; }
-  .back-btn     { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85); text-decoration: none; font-size: 13px; font-weight: 500; padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); transition: background .15s; white-space: nowrap; flex-shrink: 0; }
-  .back-btn:hover { background: rgba(255,255,255,.15); color: #fff; }
+/* Header */
+header{background:linear-gradient(135deg,#4a1070 0%,#8540b8 60%,#c94fa0 100%);padding:1.1rem 1.5rem}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:1260px;margin:0 auto}
+.hdr-l{display:flex;align-items:center;gap:11px}
+.hdr-logo{width:44px;height:44px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.15);padding:4px;flex-shrink:0}
+.hdr-sub{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.hdr-title{font-family:'DM Serif Display',serif;font-size:19px;color:#fff}
+.back-btn{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.85);text-decoration:none;font-size:13px;font-weight:500;padding:7px 13px;border-radius:8px;border:1px solid rgba(255,255,255,.3);white-space:nowrap;flex-shrink:0;transition:background .15s}
+.back-btn:hover{background:rgba(255,255,255,.15);color:#fff}
 
-  /* ── Layout ── */
-  .page-wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 1.25rem 5rem; display: grid; grid-template-columns: 370px 1fr; gap: 2rem; align-items: start; }
+/* Tabs */
+.tab-nav{background:#fff;border-bottom:1.5px solid var(--border);position:sticky;top:0;z-index:50}
+.tab-nav-in{max-width:1260px;margin:0 auto;padding:0 1.5rem;display:flex}
+.tab-btn{padding:.85rem 1.2rem;border:none;background:none;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--muted);font-family:'DM Sans',sans-serif;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:color .15s,border-color .15s;white-space:nowrap}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn:hover:not(.active){color:var(--ink)}
+.tab-pane{display:none}.tab-pane.active{display:block}
 
-  /* ── Form Panel ── */
-  .section { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.25rem; }
-  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid var(--cream); }
-  .section-icon { width: 32px; height: 32px; background: var(--accent-light); color: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
-  .section-title { font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* Cards */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-bottom:.9rem}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:.9rem;padding-bottom:.6rem;border-bottom:1px solid var(--cream);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.card-head-icon{width:27px;height:27px;background:var(--accent-lt);color:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.card-head-right{margin-left:auto}
 
-  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
-  .field:last-child { margin-bottom: 0; }
-  .field-label { font-size: 11.5px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-  input[type="text"], textarea {
-    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink);
-    background: var(--paper); border: 1px solid var(--border); border-radius: 8px;
-    padding: 9px 12px; width: 100%; transition: border-color .15s, box-shadow .15s; outline: none;
-  }
-  input[type="text"]:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(133,64,184,.18); background: #fff; }
-  input::placeholder, textarea::placeholder { color: #c2aed8; }
-  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+/* Fields */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:9px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:10.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+input[type="text"],textarea,select{font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:8px 10px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(133,64,184,.13);background:#fff}
+input::placeholder,textarea::placeholder{color:#c2aed8}
+textarea{resize:vertical;min-height:78px;line-height:1.6}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.period-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.period-row select{flex:1;min-width:66px;font-size:12.5px}
+.period-dash{color:var(--muted);font-size:15px;flex-shrink:0}
 
-  /* Period selects */
-  .period-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .period-wrap select { flex: 1; min-width: 80px; font-size: 13px; padding: 8px 10px; }
-  .period-dash { font-size: 16px; color: var(--muted); flex-shrink: 0; }
+/* Rating table (form) */
+.rating-table{width:100%;border-collapse:collapse;border-radius:10px;overflow:hidden}
+.rating-table thead tr{background:var(--accent-lt)}
+.rating-table thead th{padding:7px 5px;font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-dk);text-align:center}
+.rating-table thead th:first-child{text-align:left;padding-left:11px;width:36%}
+.rating-table tbody tr:nth-child(odd){background:#fdfaff}
+.rating-table tbody tr:nth-child(even){background:#f8f1ff}
+.rating-table tbody td{padding:8px 4px;border-bottom:1px solid var(--cream);text-align:center;vertical-align:middle}
+.rating-table tbody td:first-child{text-align:left;padding-left:11px;font-size:12.5px;color:var(--ink);line-height:1.4}
+.rating-table tbody tr:last-child td{border-bottom:none}
+.rating-table .tr-sec{background:linear-gradient(90deg,#5c2080,#8540b8) !important}
+.rating-table .tr-sec td{color:rgba(255,255,255,.95) !important;font-size:9.5px !important;font-weight:600 !important;letter-spacing:.12em !important;text-transform:uppercase !important;padding:6px 12px !important;text-align:left !important;border-bottom:none !important}
+.r-wrap{display:flex;justify-content:center}
+.r-wrap input[type="radio"]{position:absolute;opacity:0;width:0;height:0}
+.r-dot{display:inline-block;width:19px;height:19px;border:2px solid var(--border);border-radius:50%;cursor:pointer;transition:all .15s;background:#fff}
+.r-wrap input:checked+.r-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 2px 8px rgba(133,64,184,.4)}
+.r-dot:hover{border-color:var(--accent)}
+.edit-tmpl-btn{width:100%;margin-top:10px;padding:7px;border-radius:8px;border:1.5px dashed var(--border);background:transparent;font-size:12px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.edit-tmpl-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-lt)}
 
-  /* ── Rating radio group ── */
-  .rating-group { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--cream); }
-  .rating-group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
-  .rating-group-label { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
-  .rating-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-  .radio-opt { position: relative; }
-  .radio-opt input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
-  .radio-opt label {
-    display: block; text-align: center; padding: 7px 3px; border: 1.5px solid var(--border);
-    border-radius: 8px; font-size: 11px; font-weight: 500; cursor: pointer; color: var(--muted);
-    transition: all .15s; white-space: nowrap; letter-spacing: 0; text-transform: none;
-  }
-  .radio-opt input:checked + label { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(133,64,184,.35); }
-  .radio-opt label:hover { border-color: var(--accent); color: var(--accent); }
+/* Action buttons */
+.action-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:.9rem}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 9px;border-radius:9px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;transition:all .15s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover:not(:disabled){background:var(--accent-dk)}
+.btn-outline{background:#fff;border:1.5px solid var(--border);color:var(--ink)}.btn-outline:hover{background:var(--cream)}
+.btn-save{background:var(--accent-lt);color:var(--accent-dk);border:1.5px solid var(--border)}.btn-save:hover:not(:disabled){background:var(--cream);border-color:var(--accent)}
+.btn-sm{padding:5px 11px;border-radius:7px;border:1px solid var(--border);background:var(--paper);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--ink);transition:background .15s}
+.btn-sm:hover{background:var(--cream)}
+.btn-sm.danger{border-color:#f0cfd8;color:#c0335a}.btn-sm.danger:hover{background:#fdf1f4}
 
-  /* ── Buttons ── */
-  .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; transition: transform .1s, background .15s, opacity .15s; }
-  .btn:active { transform: scale(.97); }
-  .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
-  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink); }
-  .btn-outline:hover { background: var(--cream); }
-  .btn-save { background: var(--accent-light); color: var(--accent-dark); border: 1.5px solid var(--border); }
-  .btn-save:hover:not(:disabled) { background: var(--cream); border-color: var(--accent); }
-  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+/* Isi Report layout */
+.page-wrap{max-width:1260px;margin:0 auto;padding:1.4rem 1.5rem 4rem;display:grid;grid-template-columns:400px 1fr;gap:1.75rem;align-items:start}
 
-  /* Riwayat cards */
-  .riwayat-card { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
-  .riwayat-head { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; cursor: pointer; gap: 10px; }
-  .riwayat-head:hover { background: var(--cream); }
-  .riwayat-periode { font-size: 13px; font-weight: 500; flex: 1; }
-  .riwayat-meta    { font-size: 11px; color: var(--muted); }
-  .riwayat-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .riwayat-chevron { font-size: 11px; color: var(--muted); transition: transform .2s; }
-  .riwayat-head.open .riwayat-chevron { transform: rotate(180deg); }
-  .riwayat-body { display: none; padding: 12px 14px; border-top: 1px solid var(--cream); }
-  .riwayat-body.open { display: block; }
-  .riwayat-ratings { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .rating-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
-  .rating-badge.excellent  { background: #ede9fe; color: #5b21b6; }
-  .rating-badge.very-good  { background: var(--accent-light); color: var(--accent-dark); }
-  .rating-badge.good       { background: #e8f5ee; color: var(--success); }
-  .rating-badge.average    { background: #fff3cd; color: #92600a; }
-  .rating-badge.none       { background: var(--cream); color: var(--muted); }
-  .riwayat-feedback { font-size: 12.5px; color: var(--ink); line-height: 1.6; background: var(--accent-light); border-radius: 8px; padding: 8px 12px; border-left: 3px solid var(--accent); }
-  .btn-del { padding: 4px 10px; border-radius: 7px; border: 1px solid #f0cfd8; background: transparent; font-size: 12px; color: #c0335a; cursor: pointer; font-family: 'DM Sans', sans-serif; }
-  .btn-del:hover { background: #fdf1f4; }
-  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; }
-  .spinner.dark { border-color: rgba(133,64,184,.2); border-top-color: var(--accent); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .empty { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 13px; }
+/* Preview */
+.preview-panel{position:sticky;top:58px}
+.preview-label{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.report-wrap{background:#ddd0f0;border-radius:14px;padding:18px;overflow-x:auto}
 
-  /* ── Preview Panel ── */
-  .preview-panel { position: sticky; top: 1.5rem; }
-  .preview-label { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-  .report-wrap { background: #ddd0f0; border-radius: 16px; padding: 24px; overflow-x: auto; }
+/* Report Card */
+#report-card{width:680px;min-width:680px;background:#fff;border-radius:12px;overflow:hidden;font-family:'DM Sans',sans-serif;box-shadow:0 6px 40px rgba(70,0,100,.18)}
+.rc-header{background:linear-gradient(135deg,#3d0d60 0%,#7b35a8 55%,#c94fa0 100%);padding:22px 28px;display:flex;align-items:center;gap:15px}
+.rc-logo-box{width:64px;height:64px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.rc-logo-img{width:56px;height:56px;object-fit:contain;border-radius:9px}
+.rc-school{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:500;margin-bottom:3px}
+.rc-title{font-family:'DM Serif Display',serif;font-size:24px;color:#fff;line-height:1.1}
+.rc-period{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;font-style:italic}
+.rc-info{display:flex;background:#f7f0ff;border-bottom:2px solid var(--cream)}
+.rc-info-cell{flex:1;padding:10px 18px;border-right:1px solid var(--cream)}.rc-info-cell:last-child{border-right:none}
+.rc-info-lbl{font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:2px}
+.rc-info-val{font-size:14px;font-weight:500;color:var(--ink)}
+.rc-body{padding:18px 22px 14px}
+.rc-table{width:100%;border-collapse:collapse;margin-bottom:14px;border-radius:10px;overflow:hidden}
+.rc-table thead tr{background:linear-gradient(90deg,#5c2080,#8540b8)}
+.rc-table thead th{padding:9px 7px;font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;text-align:center;color:rgba(255,255,255,.9)}
+.rc-table thead th:first-child{text-align:left;padding-left:13px;color:#fff}
+.rc-table tbody tr:nth-child(odd){background:#fdfaff}
+.rc-table tbody tr:nth-child(even){background:#f5edff}
+.rc-table tbody td{padding:9px 7px;font-size:12.5px;border-bottom:1px solid #ede5f8;text-align:center;color:#c2aed8;transition:background .1s,color .1s}
+.rc-table tbody td:first-child{text-align:left;padding-left:13px;font-weight:500;color:var(--ink)}
+.rc-table tbody tr:last-child td{border-bottom:none}
+.rc-table tbody td.sel{background:var(--accent) !important;color:#fff !important;font-size:16px;font-weight:700}
+.rc-grace-table thead th:first-child{width:38%}
+.rc-tots-table thead th:first-child{width:48%}
+.rc-tots-table tbody td{padding:8px 6px}
+.rc-tots-table tbody td:first-child{font-size:11.5px;line-height:1.4;font-weight:400;padding-left:12px}
+.rc-tots-sec-row td{background:linear-gradient(90deg,#5c2080,#8540b8) !important;color:rgba(255,255,255,.9) !important;font-size:9.5px !important;font-weight:600 !important;letter-spacing:.12em !important;text-transform:uppercase !important;padding:6px 14px !important;text-align:left !important}
+.rc-feedback{background:#f7f0ff;border-radius:9px;padding:12px 15px;margin-bottom:10px;border-left:4px solid var(--accent)}
+.rc-fb-lbl{font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:5px}
+.rc-fb-text{font-size:12px;color:var(--ink);line-height:1.75;min-height:24px;white-space:pre-wrap;word-break:break-word}
+.rc-footer{padding:9px 22px 13px;border-top:1px solid var(--cream);text-align:center}
+.rc-footer-brand{font-size:10px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
 
-  /* ════ REPORT CARD ════ */
-  #report-card {
-    width: 680px;
-    min-width: 680px;
-    background: #fff;
-    border-radius: 12px;
-    overflow: hidden;
-    font-family: 'DM Sans', sans-serif;
-    box-shadow: 0 6px 40px rgba(70,0,100,.18);
-  }
+/* ══ Edit Indikator Tab ══ */
+.tmpl-wrap{max-width:1260px;margin:0 auto;padding:1.4rem 1.5rem 4rem}
+.tmpl-grid{display:grid;grid-template-columns:340px 1fr;gap:1.5rem;align-items:start}
+.tmpl-hint{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6}
 
-  /* Card header */
-  .rc-header {
-    background: linear-gradient(135deg, #3d0d60 0%, #7b35a8 55%, #c94fa0 100%);
-    padding: 26px 32px;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-  }
-  .rc-logo-box {
-    width: 72px; height: 72px; border-radius: 14px;
-    background: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 28px; flex-shrink: 0;
-    box-shadow: 0 2px 12px rgba(0,0,0,.15);
-  }
-  .rc-logo-img { width: 64px; height: 64px; object-fit: contain; border-radius: 10px; }
-  .rc-school  { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.65); font-weight: 500; margin-bottom: 4px; }
-  .rc-title   { font-family: 'DM Serif Display', serif; font-size: 26px; color: #fff; line-height: 1.1; }
-  .rc-period  { font-size: 13px; color: rgba(255,255,255,.75); margin-top: 4px; font-style: italic; }
+/* Grace editor: simple inputs */
+.ge-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ge-dot{width:17px;height:17px;border:2.5px solid var(--border);border-radius:50%;flex-shrink:0}
+.ge-row input{flex:1;font-size:13px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--paper)}
+.ge-row input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(133,64,184,.12);background:#fff}
 
-  /* Info bar */
-  .rc-info { display: flex; background: #f7f0ff; border-bottom: 2px solid var(--cream); }
-  .rc-info-cell { flex: 1; padding: 13px 22px; border-right: 1px solid var(--cream); }
-  .rc-info-cell:last-child { border-right: none; }
-  .rc-info-lbl { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 3px; }
-  .rc-info-val { font-size: 15px; font-weight: 500; color: var(--ink); }
+/* Tots editor */
+.te-sec{background:var(--accent-lt);border-radius:11px;padding:11px 12px;margin-bottom:11px}
+.te-sec-head{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.te-sec-head input{flex:1;font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'DM Sans',sans-serif;background:#fff;color:var(--ink)}
+.te-sec-head input:focus{outline:none;border-color:var(--accent)}
+.te-sec-star{font-size:14px;color:var(--accent-dk);flex-shrink:0}
+.te-items{padding-left:20px}
+.te-item-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.te-num{font-size:11px;color:var(--muted);flex-shrink:0;width:16px;text-align:right}
+.te-item-row input{flex:1;font-size:12.5px;border:1px solid var(--border);border-radius:7px;padding:6px 9px;font-family:'DM Sans',sans-serif;color:var(--ink);background:#fff}
+.te-item-row input:focus{outline:none;border-color:var(--accent)}
+.te-x{border:none;background:transparent;color:#c0335a;cursor:pointer;font-size:16px;flex-shrink:0;padding:0 2px;line-height:1}
+.te-x:hover{color:#a00030}
+.te-add-item{width:100%;padding:6px;border:1.5px dashed var(--border);border-radius:7px;background:transparent;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;transition:all .15s}
+.te-add-item:hover{border-color:var(--accent);color:var(--accent);background:#fff}
+.te-add-sec{width:100%;padding:9px;border:1.5px dashed var(--accent);border-radius:9px;background:transparent;font-size:13px;color:var(--accent-dk);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.te-add-sec:hover{background:var(--accent-lt)}
+.tmpl-save-bar{display:flex;align-items:center;gap:14px;margin-top:1.25rem;flex-wrap:wrap}
+.tmpl-status{font-size:12.5px;color:var(--success)}
 
-  /* Body */
-  .rc-body { padding: 22px 26px 18px; }
+/* ══ Riwayat Tab ══ */
+.edit-wrap{max-width:1260px;margin:0 auto;padding:1.4rem 1.5rem 4rem}
+.edit-top{display:flex;align-items:flex-end;gap:1.2rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.edit-top .field{margin:0;min-width:240px;max-width:320px;flex:1}
+.edit-count-lbl{font-size:13px;color:var(--muted);padding-bottom:2px}
+.report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:13px}
+.edit-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;transition:box-shadow .15s}
+.edit-card:hover{box-shadow:0 4px 18px rgba(133,64,184,.14)}
+.edit-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2px}
+.edit-period{font-size:14px;font-weight:600;color:var(--ink);line-height:1.3}
+.type-badge{font-size:9.5px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.type-badge.grace{background:var(--accent-lt);color:var(--accent-dk)}
+.type-badge.tots{background:var(--pink-lt);color:var(--pink)}
+.edit-meta{font-size:11px;color:var(--muted);margin-bottom:9px}
+.mini-ratings{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-bottom:7px}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.mini-cat{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-val{font-size:9.5px;font-weight:600;padding:1px 6px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.mini-val.excellent{background:#ede9fe;color:#5b21b6}
+.mini-val.very-good{background:var(--accent-lt);color:var(--accent-dk)}
+.mini-val.good{background:var(--success-bg);color:var(--success)}
+.mini-val.average,.mini-val.satisfactory{background:#fff3cd;color:#92600a}
+.mini-val.not-yet,.mini-val.none{background:var(--cream);color:var(--muted)}
+.tots-mini{font-size:11px;color:var(--muted);background:var(--accent-lt);border-radius:7px;padding:5px 9px;margin-bottom:7px;line-height:1.6}
+.edit-feedback{font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--cream);max-height:42px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.edit-card-actions{display:flex;gap:7px;margin-top:auto;padding-top:3px}
+.btn-load{flex:1;padding:7px;border-radius:8px;border:1.5px solid var(--border);background:var(--accent-lt);font-size:12px;color:var(--accent-dk);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:background .15s}
+.btn-load:hover{background:var(--cream);border-color:var(--accent)}
+.btn-del{padding:7px 11px;border-radius:8px;border:1.5px solid #f0cfd8;background:transparent;font-size:13px;color:#c0335a;cursor:pointer;transition:background .15s}
+.btn-del:hover{background:#fdf1f4}
+.empty-state{padding:3rem 1rem;text-align:center;color:var(--muted);font-size:14px;grid-column:1/-1}
 
-  /* Table */
-  .rc-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; border-radius: 10px; overflow: hidden; }
-  .rc-table thead tr { background: linear-gradient(90deg, #5c2080, #8540b8); }
-  .rc-table thead th {
-    padding: 11px 10px; font-size: 11px; font-weight: 500; letter-spacing: .07em;
-    text-transform: uppercase; text-align: center; color: rgba(255,255,255,.92);
-  }
-  .rc-table thead th:first-child { text-align: left; padding-left: 16px; width: 38%; color: #fff; }
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(133,64,184,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+.spinner-w{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:100px;font-size:13px;font-weight:500;pointer-events:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .25s;opacity:0;white-space:nowrap;z-index:999}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.loading-bar{display:flex;align-items:center;gap:10px;padding:2rem 1.5rem;color:var(--muted);font-size:13px}
 
-  .rc-table tbody tr { transition: background .1s; }
-  .rc-table tbody tr:nth-child(odd)  { background: #fdfaff; }
-  .rc-table tbody tr:nth-child(even) { background: #f5edff; }
-
-  .rc-table tbody td {
-    padding: 13px 10px; font-size: 13px; border-bottom: 1px solid #ede5f8;
-    text-align: center; color: #c2aed8;
-    transition: background .15s, color .15s;
-  }
-  .rc-table tbody td:first-child { text-align: left; padding-left: 16px; font-weight: 500; color: var(--ink); font-size: 13.5px; }
-  .rc-table tbody tr:last-child td { border-bottom: none; }
-
-  .rc-table tbody td.sel {
-    background: var(--accent) !important;
-    color: #fff !important;
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  /* Feedback */
-  .rc-feedback { background: #f7f0ff; border-radius: 10px; padding: 15px 18px; margin-bottom: 14px; border-left: 4px solid var(--accent); }
-  .rc-fb-lbl   { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 7px; }
-  .rc-fb-text  { font-size: 12.5px; color: var(--ink); line-height: 1.75; min-height: 32px; white-space: pre-wrap; word-break: break-word; }
-
-  /* Footer */
-  .rc-footer { padding: 12px 26px 16px; border-top: 1px solid var(--cream); text-align: center; }
-  .rc-footer-brand { font-size: 11px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; }
-
-  /* ── Toast ── */
-  #toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: var(--paper); padding: 10px 20px; border-radius: 100px; font-size: 13px; font-weight: 500; pointer-events: none; transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .25s; opacity: 0; white-space: nowrap; z-index: 999; }
-  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-  /* ── Print ── */
-  @media print {
-    header, .form-panel, .preview-label, .report-wrap { background: none !important; }
-    header, .form-panel, .preview-label { display: none !important; }
-    body, .page-wrap { display: block; padding: 0; margin: 0; background: white; }
-    .preview-panel { position: static; }
-    .report-wrap { padding: 0; background: none; border-radius: 0; }
-    #report-card { width: 100%; min-width: unset; box-shadow: none; border-radius: 0; }
-    .rc-header, .rc-table thead tr, .rc-table tbody td.sel, .rc-feedback, .rc-info {
-      -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    }
-  }
-
-  @media (max-width: 960px) {
-    .page-wrap { grid-template-columns: 1fr; }
-    .preview-panel { position: static; order: -1; }
-    #report-card { min-width: 600px; }
-  }
-  @media (max-width: 520px) {
-    .rating-options { grid-template-columns: repeat(2, 1fr); }
-    .btn-group { grid-template-columns: 1fr; }
-    .back-btn span { display: none; }
-  }
+@media print{
+  header,.tab-nav,.left-panel,.preview-label{display:none !important}
+  body,.page-wrap{display:block;padding:0;margin:0;background:#fff}
+  .tab-pane.active{display:block}
+  .preview-panel{position:static}
+  .report-wrap{padding:0;background:none;border-radius:0}
+  #report-card{width:100%;min-width:unset;box-shadow:none;border-radius:0}
+  .rc-header,.rc-table thead tr,.rc-table tbody td.sel,.rc-tots-sec-row td,.rc-feedback,.rc-info{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(max-width:1000px){.page-wrap{grid-template-columns:1fr}.preview-panel{position:static;order:-1}#report-card{min-width:580px}.tmpl-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.row-2{grid-template-columns:1fr}.action-row{grid-template-columns:1fr 1fr}.action-row .btn-save{grid-column:1/-1}.back-btn span{display:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="header-inner">
-    <div class="header-left">
-      <img src="logo.png" class="header-logo" alt="" onerror="this.style.display='none'">
+  <div class="hdr">
+    <div class="hdr-l">
+      <img src="logo.png" class="hdr-logo" alt="" onerror="this.style.display='none'">
       <div>
-        <div class="header-label">Grace Music Course</div>
-        <h1>Progress Report</h1>
-        <p>Generate laporan perkembangan murid</p>
+        <div class="hdr-sub">Grace Music Course</div>
+        <div class="hdr-title">Progress Report</div>
       </div>
     </div>
     <a href="index.html" class="back-btn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
       <span>Dashboard</span>
     </a>
   </div>
 </header>
 
+<!-- Tabs -->
+<div class="tab-nav">
+  <div class="tab-nav-in">
+    <button class="tab-btn active" id="btn-tab-isi"  onclick="switchTab('isi')">✏️ Isi Report</button>
+    <button class="tab-btn"        id="btn-tab-tmpl" onclick="switchTab('tmpl')">⚙️ Edit Indikator</button>
+    <button class="tab-btn"        id="btn-tab-edit" onclick="switchTab('edit')">📋 Riwayat</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  TAB 1 — ISI REPORT                  -->
+<!-- ══════════════════════════════════════ -->
+<div id="tab-isi" class="tab-pane active">
 <div class="page-wrap">
-
-  <!-- ══ FORM PANEL ══ -->
-  <div class="form-panel">
-
-    <div class="section">
-      <div class="section-header">
-        <div class="section-icon">👤</div>
-        <span class="section-title">Info Murid</span>
+  <div class="left-panel">
+    <div class="card">
+      <div class="card-head"><div class="card-head-icon">👤</div> Info Murid</div>
+      <div class="row-2">
+        <div class="field">
+          <label>Pilih Murid</label>
+          <select id="f-murid-select" onchange="onSelectMurid()"><option value="">— Pilih —</option></select>
+          <div id="murid-status" style="font-size:11px;color:var(--muted);margin-top:3px">Memuat...</div>
+        </div>
+        <div class="field">
+          <label>Nama Guru</label>
+          <input type="text" id="f-teacher" placeholder="cth. Grace" oninput="syncCard()">
+        </div>
       </div>
       <div class="field">
-        <div class="field-label">Pilih Murid</div>
-        <select id="f-murid-select" onchange="onSelectMurid()">
-          <option value="">— Pilih murid —</option>
-        </select>
-        <div id="murid-load-status" style="font-size:12px;color:var(--muted);margin-top:4px">Memuat data murid...</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Nama Murid (di report)</div>
-        <input type="text" id="f-student" placeholder="otomatis terisi, atau ketik manual" oninput="syncCard()">
-      </div>
-      <div class="field">
-        <div class="field-label">Nama Guru</div>
-        <input type="text" id="f-teacher" placeholder="cth. Grace" oninput="syncCard()">
+        <label>Nama di Report</label>
+        <input type="text" id="f-student" placeholder="terisi otomatis atau ketik manual" oninput="syncCard()">
       </div>
       <div class="field" style="margin-bottom:0">
-        <div class="field-label">Rentang Bulan</div>
-        <div class="period-wrap">
+        <label>Periode</label>
+        <div class="period-row">
           <select id="f-from-month" onchange="syncCard()"></select>
           <select id="f-from-year"  onchange="syncCard()"></select>
           <span class="period-dash">–</span>
@@ -281,474 +266,651 @@
       </div>
     </div>
 
-    <div class="section">
-      <div class="section-header">
-        <div class="section-icon">🎵</div>
-        <span class="section-title">Penilaian</span>
-      </div>
-
-      <div class="rating-group">
-        <div class="rating-group-label">Note Reading</div>
-        <div class="rating-options">
-          <div class="radio-opt"><input type="radio" name="r-note-reading" id="nr-e" value="excellent" onchange="syncCard()"><label for="nr-e">Excellent</label></div>
-          <div class="radio-opt"><input type="radio" name="r-note-reading" id="nr-v" value="very-good" onchange="syncCard()"><label for="nr-v">Very Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-note-reading" id="nr-g" value="good"      onchange="syncCard()"><label for="nr-g">Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-note-reading" id="nr-a" value="average"   onchange="syncCard()"><label for="nr-a">Average</label></div>
-        </div>
-      </div>
-
-      <div class="rating-group">
-        <div class="rating-group-label">Aural</div>
-        <div class="rating-options">
-          <div class="radio-opt"><input type="radio" name="r-aural" id="au-e" value="excellent" onchange="syncCard()"><label for="au-e">Excellent</label></div>
-          <div class="radio-opt"><input type="radio" name="r-aural" id="au-v" value="very-good" onchange="syncCard()"><label for="au-v">Very Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-aural" id="au-g" value="good"      onchange="syncCard()"><label for="au-g">Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-aural" id="au-a" value="average"   onchange="syncCard()"><label for="au-a">Average</label></div>
-        </div>
-      </div>
-
-      <div class="rating-group">
-        <div class="rating-group-label">Artistry</div>
-        <div class="rating-options">
-          <div class="radio-opt"><input type="radio" name="r-artistry" id="ar-e" value="excellent" onchange="syncCard()"><label for="ar-e">Excellent</label></div>
-          <div class="radio-opt"><input type="radio" name="r-artistry" id="ar-v" value="very-good" onchange="syncCard()"><label for="ar-v">Very Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-artistry" id="ar-g" value="good"      onchange="syncCard()"><label for="ar-g">Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-artistry" id="ar-a" value="average"   onchange="syncCard()"><label for="ar-a">Average</label></div>
-        </div>
-      </div>
-
-      <div class="rating-group">
-        <div class="rating-group-label">Musicality</div>
-        <div class="rating-options">
-          <div class="radio-opt"><input type="radio" name="r-musicality" id="mu-e" value="excellent" onchange="syncCard()"><label for="mu-e">Excellent</label></div>
-          <div class="radio-opt"><input type="radio" name="r-musicality" id="mu-v" value="very-good" onchange="syncCard()"><label for="mu-v">Very Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-musicality" id="mu-g" value="good"      onchange="syncCard()"><label for="mu-g">Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-musicality" id="mu-a" value="average"   onchange="syncCard()"><label for="mu-a">Average</label></div>
-        </div>
-      </div>
-
-      <div class="rating-group">
-        <div class="rating-group-label">Focus & Discipline</div>
-        <div class="rating-options">
-          <div class="radio-opt"><input type="radio" name="r-focus" id="fo-e" value="excellent" onchange="syncCard()"><label for="fo-e">Excellent</label></div>
-          <div class="radio-opt"><input type="radio" name="r-focus" id="fo-v" value="very-good" onchange="syncCard()"><label for="fo-v">Very Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-focus" id="fo-g" value="good"      onchange="syncCard()"><label for="fo-g">Good</label></div>
-          <div class="radio-opt"><input type="radio" name="r-focus" id="fo-a" value="average"   onchange="syncCard()"><label for="fo-a">Average</label></div>
-        </div>
-      </div>
-
+    <div class="card" id="section-grace">
+      <div class="card-head"><div class="card-head-icon">🎹</div> Penilaian Piano</div>
     </div>
 
-    <div class="section">
-      <div class="section-header">
-        <div class="section-icon">📝</div>
-        <span class="section-title">Additional Feedback</span>
-      </div>
-      <textarea id="f-feedback" placeholder="Tuliskan catatan atau feedback untuk orang tua..." oninput="syncCard()" style="margin-bottom:0"></textarea>
+    <div class="card" id="section-tots" style="display:none">
+      <div class="card-head"><div class="card-head-icon">🎵</div> Penilaian Tots in Tune</div>
     </div>
 
-    <div class="btn-group">
+    <div class="card">
+      <div class="card-head"><div class="card-head-icon">💬</div> Additional Feedback</div>
+      <textarea id="f-feedback" placeholder="Catatan perkembangan untuk orang tua..." oninput="syncCard()"></textarea>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-save" id="btn-save" onclick="saveReport()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Simpan
+      </button>
       <button class="btn btn-primary" id="btn-png" onclick="downloadPNG()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download PNG
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        PNG
       </button>
       <button class="btn btn-outline" onclick="printReport()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        Print / PDF
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print
       </button>
-      <button class="btn btn-save" id="btn-save" onclick="saveReport()" style="grid-column:1/-1">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        Simpan Report
-      </button>
-    </div>
-
-    <!-- Riwayat Report -->
-    <div class="section" id="riwayat-section" style="display:none">
-      <div class="section-header">
-        <div class="section-icon">🕐</div>
-        <span class="section-title">Riwayat Report</span>
-        <span id="riwayat-count" style="font-size:12px;color:var(--muted)"></span>
-      </div>
-      <div id="riwayat-list">
-        <div class="empty"><div class="spinner dark"></div></div>
-      </div>
     </div>
   </div>
 
-  <!-- ══ PREVIEW PANEL ══ -->
+  <!-- Live preview -->
   <div class="preview-panel">
     <div class="preview-label">Live Preview</div>
     <div class="report-wrap">
-
       <div id="report-card">
-
-        <!-- Header -->
         <div class="rc-header">
-          <div class="rc-logo-box" id="rc-logo-box">
-            <img src="logo.png" class="rc-logo-img" alt="" onerror="this.parentElement.innerHTML='🎵'">
-          </div>
+          <div class="rc-logo-box"><img src="logo.png" class="rc-logo-img" alt="" onerror="this.parentElement.innerHTML='🎵'"></div>
           <div>
             <div class="rc-school">Grace Music Course</div>
-            <div class="rc-title">Progress Report</div>
+            <div class="rc-title" id="rc-title">Progress Report</div>
             <div class="rc-period" id="rc-period">—</div>
           </div>
         </div>
-
-        <!-- Info bar -->
         <div class="rc-info">
-          <div class="rc-info-cell">
-            <div class="rc-info-lbl">Student</div>
-            <div class="rc-info-val" id="rc-student">—</div>
-          </div>
-          <div class="rc-info-cell">
-            <div class="rc-info-lbl">Teacher</div>
-            <div class="rc-info-val" id="rc-teacher">—</div>
-          </div>
+          <div class="rc-info-cell"><div class="rc-info-lbl">Student</div><div class="rc-info-val" id="rc-student">—</div></div>
+          <div class="rc-info-cell"><div class="rc-info-lbl">Teacher</div><div class="rc-info-val" id="rc-teacher">—</div></div>
         </div>
-
-        <!-- Body -->
-        <div class="rc-body">
-
-          <table class="rc-table">
-            <thead>
-              <tr>
-                <th>Category</th>
-                <th>Excellent</th>
-                <th>Very Good</th>
-                <th>Good</th>
-                <th>Average</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr id="row-note-reading">
-                <td>Note Reading</td>
-                <td data-r="excellent"></td>
-                <td data-r="very-good"></td>
-                <td data-r="good"></td>
-                <td data-r="average"></td>
-              </tr>
-              <tr id="row-aural">
-                <td>Aural</td>
-                <td data-r="excellent"></td>
-                <td data-r="very-good"></td>
-                <td data-r="good"></td>
-                <td data-r="average"></td>
-              </tr>
-              <tr id="row-artistry">
-                <td>Artistry</td>
-                <td data-r="excellent"></td>
-                <td data-r="very-good"></td>
-                <td data-r="good"></td>
-                <td data-r="average"></td>
-              </tr>
-              <tr id="row-musicality">
-                <td>Musicality</td>
-                <td data-r="excellent"></td>
-                <td data-r="very-good"></td>
-                <td data-r="good"></td>
-                <td data-r="average"></td>
-              </tr>
-              <tr id="row-focus">
-                <td>Focus & Discipline</td>
-                <td data-r="excellent"></td>
-                <td data-r="very-good"></td>
-                <td data-r="good"></td>
-                <td data-r="average"></td>
-              </tr>
-            </tbody>
+        <div class="rc-body" id="rc-grace-body">
+          <table class="rc-table rc-grace-table">
+            <thead><tr id="rc-grace-head"></tr></thead>
+            <tbody id="rc-grace-tbody"></tbody>
           </table>
+          <div class="rc-feedback"><div class="rc-fb-lbl">Additional Feedback</div><div class="rc-fb-text" id="rc-feedback">—</div></div>
+        </div>
+        <div class="rc-body" id="rc-tots-body" style="display:none">
+          <table class="rc-table rc-tots-table">
+            <thead><tr><th>Material</th><th>Excellent</th><th>Good</th><th>Satisfactory</th><th>Not Yet Covered</th></tr></thead>
+            <tbody id="rc-tots-tbody"></tbody>
+          </table>
+          <div class="rc-feedback"><div class="rc-fb-lbl">Additional Feedback</div><div class="rc-fb-text" id="rc-tots-feedback">—</div></div>
+        </div>
+        <div class="rc-footer"><div class="rc-footer-brand">✦ Grace Music Course ✦</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /tab-isi -->
 
-          <!-- Feedback -->
-          <div class="rc-feedback">
-            <div class="rc-fb-lbl">Additional Feedback</div>
-            <div class="rc-fb-text" id="rc-feedback">—</div>
+<!-- ══════════════════════════════════════ -->
+<!--  TAB 2 — EDIT INDIKATOR              -->
+<!-- ══════════════════════════════════════ -->
+<div id="tab-tmpl" class="tab-pane">
+  <div class="tmpl-wrap">
+    <div id="tmpl-loading" class="loading-bar"><div class="spinner"></div> Memuat template...</div>
+    <div id="tmpl-content" style="display:none">
+
+      <!-- Save bar atas (sticky) -->
+      <div style="position:sticky;top:48px;z-index:40;background:var(--paper);padding:.75rem 0;margin-bottom:.75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px">
+        <button class="btn btn-primary" onclick="saveTemplateSettings()" style="padding:9px 20px;font-size:13.5px">
+          💾 Simpan ke Google Sheets
+        </button>
+        <span class="tmpl-status" id="tmpl-status-top"></span>
+      </div>
+
+      <div class="tmpl-grid">
+
+        <!-- Piano Lesson -->
+        <div class="card" style="margin-bottom:0">
+          <div class="card-head">
+            <div class="card-head-icon">🎹</div> Kategori Piano Lesson
+            <button class="btn-sm danger card-head-right" onclick="resetGraceEditor()">Reset</button>
           </div>
-
+          <p class="tmpl-hint">Ganti nama kategori yang tampil di form dan report card. Jumlah kategori tetap 5.</p>
+          <div id="grace-editor-body"></div>
         </div>
 
-        <!-- Footer -->
-        <div class="rc-footer">
-          <div class="rc-footer-brand">✦ Grace Music Course ✦</div>
+        <!-- Tots in Tune -->
+        <div class="card" style="margin-bottom:0">
+          <div class="card-head">
+            <div class="card-head-icon">🎵</div> Indikator Tots in Tune
+            <button class="btn-sm danger card-head-right" onclick="resetTotsEditor()">Reset</button>
+          </div>
+          <p class="tmpl-hint">Edit nama seksi (★) dan indikator. Bisa tambah, hapus, atau ganti nama.</p>
+          <div id="tots-editor-body"></div>
         </div>
 
-      </div><!-- /report-card -->
-    </div><!-- /report-wrap -->
-  </div><!-- /preview-panel -->
+      </div>
 
-</div><!-- /page-wrap -->
+      <div class="tmpl-save-bar">
+        <button class="btn btn-primary" id="btn-save-tmpl" onclick="saveTemplateSettings()" style="padding:11px 22px;font-size:14px">
+          💾 Simpan ke Google Sheets
+        </button>
+        <span class="tmpl-status" id="tmpl-status"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  TAB 3 — RIWAYAT                     -->
+<!-- ══════════════════════════════════════ -->
+<div id="tab-edit" class="tab-pane">
+  <div class="edit-wrap">
+    <div class="edit-top">
+      <div class="field">
+        <label>Pilih Murid</label>
+        <select id="e-murid-select" onchange="loadEditReports()"><option value="">— Pilih murid —</option></select>
+      </div>
+      <div class="edit-count-lbl" id="edit-count"></div>
+    </div>
+    <div id="edit-grid" class="report-grid">
+      <div class="empty-state">Pilih murid untuk melihat riwayat report.</div>
+    </div>
+  </div>
+</div>
 
 <div id="toast"></div>
 
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwxod20kgAUE5_PQtv6ZJPq6-9wFyPyyaPQ1yU7ZRx-HbmDC2zH9jP5WDzTo_QzjrA/exec';
-let students = [];
-let selectedWA = '';
 
-// ── Load students from Sheet ──────────────────────────
-async function loadStudents() {
+// ════ Defaults ════
+const DEFAULT_GRACE_CATS = [
+  { key:'note-reading', label:'Note Reading'       },
+  { key:'aural',        label:'Aural'              },
+  { key:'artistry',     label:'Artistry'           },
+  { key:'musicality',   label:'Musicality'         },
+  { key:'focus',        label:'Focus & Discipline' },
+];
+const GRACE_COLS = [
+  { val:'excellent', label:'Excellent' },
+  { val:'very-good', label:'Very Good' },
+  { val:'good',      label:'Good'      },
+  { val:'average',   label:'Average'   },
+];
+const DEFAULT_TOTS_TEMPLATE = `* Musical Development
+1. Steady beat and rhythm awareness
+2. Basic note and rest recognition
+3. Singing in tune
+4. Understanding musical concepts (high/low, loud/soft, fast/slow)
+* Listening & Following Instructions
+1. Active listening skills
+2. Following verbal and musical directions
+3. Listening and copying patterns
+4. Responding appropriately to musical cues
+* Physical & Motor Development
+1. Gross motor skills through movement activities
+2. Fine motor skills through finger play and instrument exploration
+3. Hand-eye coordination
+4. Bilateral (two-hand) coordination
+* Cognitive Development
+1. Pattern recognition and logical thinking
+2. Color and shape recognition
+3. Memory and sequencing skills
+* Language & Communication Development
+1. Vocabulary expansion
+2. Expressive language through songs and activities`;
+const TOTS_RATINGS = ['excellent','good','satisfactory','not-yet'];
+
+// ════ In-memory template state ════
+let graceCats    = DEFAULT_GRACE_CATS.map(c=>({...c}));
+let totsTemplate = DEFAULT_TOTS_TEMPLATE;
+let allTotsItems = [];
+
+// Edit tab state (editable copy)
+let _editGrace = [];
+let _editTots  = [];
+
+// ════ API ════
+async function apiGet(params) {
+  const res = await fetch(API+'?'+new URLSearchParams(params));
+  const d = await res.json(); if (d.error) throw new Error(d.error); return d;
+}
+async function apiPost(body) {
+  const res = await fetch(API,{method:'POST',body:JSON.stringify(body)});
+  const d = await res.json(); if (d.error) throw new Error(d.error); return d;
+}
+
+// ════ Load settings from Sheets ════
+async function loadSettings() {
   try {
-    const res = await fetch(API + '?' + new URLSearchParams({ action: 'get_murid' }));
-    students  = await res.json();
-    const sel = document.getElementById('f-murid-select');
-    const sorted = [...students].sort((a,b) => a.nama.localeCompare(b.nama));
-    sel.innerHTML = '<option value="">— Pilih murid —</option>' +
-      sorted.map(s => `<option value="${s.id}">${s.nama}</option>`).join('');
-    document.getElementById('murid-load-status').textContent =
-      sorted.length ? `${sorted.length} murid tersedia` : 'Belum ada data murid';
+    const s = await apiGet({ action:'get_settings' });
+    if (s.grace_cats) {
+      try { const c=JSON.parse(s.grace_cats); if(c&&c.length) graceCats=c; } catch(_){}
+    }
+    if (s.tots_template && s.tots_template.trim()) totsTemplate = s.tots_template;
+  } catch(e) { console.warn('Settings load failed (using defaults):', e.message); }
+}
+
+// ════ Parse Tots template ════
+function parseTotsTemplate(text) {
+  const lines = text.split('\n').map(l=>l.trim()).filter(l=>l);
+  const sections=[]; let cur=null, idx=0;
+  lines.forEach(line => {
+    if (line.startsWith('*')) { cur={title:line.slice(1).trim(),items:[]}; sections.push(cur); }
+    else if (/^\d+\./.test(line)) {
+      if (!cur){cur={title:'',items:[]};sections.push(cur);}
+      cur.items.push({label:line.replace(/^\d+\.\s*/,''),key:String(idx++)});
+    }
+  });
+  return sections;
+}
+
+// ════ Build Grace form ════
+function buildGraceForm() {
+  const sec = document.getElementById('section-grace');
+  const head = sec.querySelector('.card-head').outerHTML;
+  const rows = graceCats.map((cat,i) => `
+    <tr>
+      <td>${escH(cat.label)}</td>
+      ${GRACE_COLS.map(col=>`<td><div class="r-wrap"><input type="radio" name="r-cat-${i}" id="rg${i}${col.val}" value="${col.val}" onchange="syncCard()"><label for="rg${i}${col.val}" class="r-dot"></label></div></td>`).join('')}
+    </tr>`).join('');
+  sec.innerHTML = head
+    + `<table class="rating-table"><thead><tr><th>Kategori</th>${GRACE_COLS.map(c=>`<th>${c.label}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`
+    + `<button class="edit-tmpl-btn" onclick="switchTab('tmpl')">✏️ Edit Nama Kategori</button>`;
+}
+
+function buildGraceCard() {
+  document.getElementById('rc-grace-head').innerHTML = '<th>Category</th>'+GRACE_COLS.map(c=>`<th>${c.label}</th>`).join('');
+  document.getElementById('rc-grace-tbody').innerHTML = graceCats.map((cat,i)=>`
+    <tr id="rc-grace-row-${i}"><td>${escH(cat.label)}</td>${GRACE_COLS.map(col=>`<td data-r="${col.val}"></td>`).join('')}</tr>`).join('');
+}
+
+function rebuildGrace() { buildGraceForm(); buildGraceCard(); }
+
+// ════ Build Tots form ════
+function buildTotsForm(sections) {
+  const sec  = document.getElementById('section-tots');
+  const head = sec.querySelector('.card-head').outerHTML;
+  let tbody  = '';
+  sections.forEach(group => {
+    if (group.title) tbody += `<tr class="tr-sec"><td colspan="5">✦ ${escH(group.title)}</td></tr>`;
+    group.items.forEach(item => {
+      tbody += `<tr><td>${escH(item.label)}</td>
+        <td><div class="r-wrap"><input type="radio" name="tot-${item.key}" id="t${item.key}e" value="excellent"    onchange="syncCard()"><label for="t${item.key}e" class="r-dot"></label></div></td>
+        <td><div class="r-wrap"><input type="radio" name="tot-${item.key}" id="t${item.key}g" value="good"         onchange="syncCard()"><label for="t${item.key}g" class="r-dot"></label></div></td>
+        <td><div class="r-wrap"><input type="radio" name="tot-${item.key}" id="t${item.key}s" value="satisfactory" onchange="syncCard()"><label for="t${item.key}s" class="r-dot"></label></div></td>
+        <td><div class="r-wrap"><input type="radio" name="tot-${item.key}" id="t${item.key}n" value="not-yet"      onchange="syncCard()"><label for="t${item.key}n" class="r-dot"></label></div></td>
+      </tr>`;
+    });
+  });
+  sec.innerHTML = head
+    + `<table class="rating-table"><thead><tr><th>Indikator</th><th>Excellent</th><th>Good</th><th>Satisfactory</th><th>Not Yet Covered</th></tr></thead><tbody>${tbody}</tbody></table>`
+    + `<button class="edit-tmpl-btn" onclick="switchTab('tmpl')">✏️ Edit Indikator</button>`;
+}
+
+function buildTotsCard(sections) {
+  let html='';
+  sections.forEach(group => {
+    if (group.title) html+=`<tr class="rc-tots-sec-row"><td colspan="5">${escH(group.title)}</td></tr>`;
+    group.items.forEach(item=>{html+=`<tr id="tot-row-${item.key}"><td>${escH(item.label)}</td>${TOTS_RATINGS.map(r=>`<td data-r="${r}"></td>`).join('')}</tr>`;});
+  });
+  document.getElementById('rc-tots-tbody').innerHTML = html;
+}
+
+function rebuildTots() {
+  const sections = parseTotsTemplate(totsTemplate);
+  allTotsItems   = sections.flatMap(s=>s.items);
+  buildTotsForm(sections);
+  buildTotsCard(sections);
+}
+
+// ════ Template editor (tab 2) ════
+function initGraceEditor() {
+  _editGrace = graceCats.map(c=>({...c}));
+  renderGraceEditorBody();
+}
+
+function renderGraceEditorBody() {
+  document.getElementById('grace-editor-body').innerHTML =
+    _editGrace.map((c,i)=>`
+      <div class="ge-row">
+        <div class="ge-dot"></div>
+        <input type="text" value="${escH(c.label)}" oninput="_editGrace[${i}].label=this.value" placeholder="Nama kategori">
+      </div>`).join('');
+}
+
+function initTotsEditor() {
+  _editTots = parseTotsTemplate(totsTemplate).map(s=>({
+    title: s.title, items: s.items.map(i=>({label:i.label}))
+  }));
+  renderTotsEditorBody();
+}
+
+function renderTotsEditorBody() {
+  const body = document.getElementById('tots-editor-body');
+  let html = _editTots.map((sec,si)=>`
+    <div class="te-sec">
+      <div class="te-sec-head">
+        <span class="te-sec-star">★</span>
+        <input type="text" value="${escH(sec.title)}" oninput="_editTots[${si}].title=this.value" placeholder="Nama Seksi">
+        <button class="te-x" onclick="teRemoveSec(${si})">✕</button>
+      </div>
+      <div class="te-items">
+        ${sec.items.map((item,ii)=>`
+          <div class="te-item-row">
+            <span class="te-num">${ii+1}.</span>
+            <input type="text" value="${escH(item.label)}" oninput="_editTots[${si}].items[${ii}].label=this.value" placeholder="Nama indikator">
+            <button class="te-x" onclick="teRemoveItem(${si},${ii})">✕</button>
+          </div>`).join('')}
+        <button class="te-add-item" onclick="teAddItem(${si})">+ Tambah Indikator</button>
+      </div>
+    </div>`).join('');
+  html += `<button class="te-add-sec" onclick="teAddSec()">+ Tambah Seksi</button>`;
+  body.innerHTML = html;
+}
+
+function teRemoveSec(si)     { _editTots.splice(si,1); renderTotsEditorBody(); }
+function teAddSec()          { _editTots.push({title:'Seksi Baru',items:[{label:'Indikator baru'}]}); renderTotsEditorBody(); }
+function teRemoveItem(si,ii) { _editTots[si].items.splice(ii,1); renderTotsEditorBody(); }
+function teAddItem(si)       { _editTots[si].items.push({label:'Indikator baru'}); renderTotsEditorBody(); }
+
+function resetGraceEditor() {
+  if (!confirm('Reset kategori Piano ke default?')) return;
+  _editGrace = DEFAULT_GRACE_CATS.map(c=>({...c}));
+  renderGraceEditorBody();
+}
+function resetTotsEditor() {
+  if (!confirm('Reset template Tots ke default?')) return;
+  _editTots = parseTotsTemplate(DEFAULT_TOTS_TEMPLATE).map(s=>({title:s.title,items:s.items.map(i=>({label:i.label}))}));
+  renderTotsEditorBody();
+}
+
+async function saveTemplateSettings() {
+  const btn    = document.getElementById('btn-save-tmpl');
+  const status = document.getElementById('tmpl-status');
+  const statusTop = document.getElementById('tmpl-status-top');
+  btn.disabled=true; btn.innerHTML='<div class="spinner-w"></div> Menyimpan...';
+  if (status) status.textContent='';
+  if (statusTop) statusTop.textContent='';
+  try {
+    // Apply grace
+    graceCats = _editGrace.map(c=>({...c}));
+    await apiPost({action:'save_setting', key:'grace_cats', value:JSON.stringify(graceCats)});
+
+    // Apply tots
+    const tmpl = _editTots.map(sec=>{
+      const lines=[];
+      if(sec.title.trim()) lines.push('* '+sec.title.trim());
+      sec.items.forEach((item,i)=>{if(item.label.trim()) lines.push(`${i+1}. ${item.label.trim()}`);});
+      return lines.join('\n');
+    }).filter(s=>s).join('\n');
+    totsTemplate = tmpl;
+    await apiPost({action:'save_setting', key:'tots_template', value:tmpl});
+
+    // Rebuild forms
+    rebuildGrace(); rebuildTots(); syncCard();
+    // Reset edit state so next open re-reads fresh
+    _editGrace=[]; _editTots=[];
+
+    if (status) status.textContent='✓ Tersimpan!';
+    if (statusTop) statusTop.textContent='✓ Tersimpan!';
+    showToast('✓ Template disimpan ke Google Sheets!');
+    setTimeout(()=>{ if(status) status.textContent=''; if(statusTop) statusTop.textContent=''; }, 4000);
   } catch(e) {
-    document.getElementById('murid-load-status').textContent = '⚠ Gagal memuat data murid';
+    showToast('⚠ Gagal simpan: '+e.message);
+  } finally {
+    btn.disabled=false; btn.innerHTML='💾 Simpan ke Google Sheets';
   }
 }
 
-function onSelectMurid() {
-  const id = document.getElementById('f-murid-select').value;
-  const s  = students.find(x => x.id === id);
-  if (s) {
-    document.getElementById('f-student').value = s.nama;
-    selectedWA = s.wa || '';
-    loadReports(id);
-  } else {
-    selectedWA = '';
-    document.getElementById('riwayat-section').style.display = 'none';
+// ════ Tab switching ════
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  document.getElementById('btn-tab-'+id).classList.add('active');
+
+  if (id==='edit') {
+    const isoId=document.getElementById('f-murid-select').value;
+    if (isoId){document.getElementById('e-murid-select').value=isoId; loadEditReports();}
   }
+  if (id==='tmpl') {
+    // Init editors from current in-memory state if not yet started
+    if (!_editGrace.length) initGraceEditor();
+    if (!_editTots.length)  initTotsEditor();
+  }
+}
+
+// ════ Lesson type ════
+let lessonType = 'grace';
+function setLessonType(type) {
+  lessonType = type;
+  document.getElementById('section-grace').style.display = type==='grace' ? '' : 'none';
+  document.getElementById('section-tots').style.display  = type==='tots'  ? '' : 'none';
+  document.getElementById('rc-grace-body').style.display = type==='grace' ? '' : 'none';
+  document.getElementById('rc-tots-body').style.display  = type==='tots'  ? '' : 'none';
+  document.getElementById('rc-title').textContent        = type==='tots' ? 'Tots in Tune' : 'Progress Report';
   syncCard();
 }
 
-const MONTHS_EN = ['January','February','March','April','May','June',
-                   'July','August','September','October','November','December'];
+// ════ Students ════
+let students  = [];
+let editCache = [];
 
+async function loadStudents() {
+  try {
+    students = await apiGet({action:'get_murid'});
+    const sorted=[...students].sort((a,b)=>a.nama.localeCompare(b.nama));
+    const opts='<option value="">— Pilih —</option>'+sorted.map(s=>`<option value="${s.id}">${s.tipe_les==='tots'?'🎵 ':'🎹 '}${s.nama}</option>`).join('');
+    document.getElementById('f-murid-select').innerHTML = opts;
+    document.getElementById('e-murid-select').innerHTML = '<option value="">— Pilih murid —</option>'+sorted.map(s=>`<option value="${s.id}">${s.tipe_les==='tots'?'🎵 ':'🎹 '}${s.nama}</option>`).join('');
+    document.getElementById('murid-status').textContent = sorted.length+' murid tersedia';  } catch(e){document.getElementById('murid-status').textContent='⚠ Gagal: '+e.message;}
+}
+
+function onSelectMurid() {
+  const id=document.getElementById('f-murid-select').value;
+  const s=students.find(x=>x.id===id);
+
+  // Clear form saat ganti murid
+  document.getElementById('f-feedback').value='';
+  graceCats.forEach((_,i)=>{
+    document.querySelectorAll(`input[name="r-cat-${i}"]`).forEach(r=>r.checked=false);
+  });
+  allTotsItems.forEach(item=>{
+    document.querySelectorAll(`input[name="tot-${item.key}"]`).forEach(r=>r.checked=false);
+  });
+
+  if (s){document.getElementById('f-student').value=s.nama; setLessonType(s.tipe_les==='tots'?'tots':'grace');}
+  else setLessonType('grace');
+  syncCard();
+}
+
+// ════ Period selects ════
+const MONTHS_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function initPeriodSelects() {
-  const now = new Date();
-  const curYear = now.getFullYear();
-  const curMon  = now.getMonth(); // 0-based
-
-  ['f-from-month','f-to-month'].forEach((id, idx) => {
-    const sel = document.getElementById(id);
-    MONTHS_EN.forEach((m, i) => {
-      const o = document.createElement('option');
-      o.value = m; o.textContent = m;
-      if (i === (idx === 0 ? Math.max(0, curMon - 2) : curMon)) o.selected = true;
-      sel.appendChild(o);
-    });
+  const now=new Date(), cy=now.getFullYear(), cm=now.getMonth();
+  ['f-from-month','f-to-month'].forEach((id,idx)=>{
+    const sel=document.getElementById(id);
+    MONTHS_EN.forEach((m,i)=>{const o=document.createElement('option');o.value=m;o.textContent=m;if(i===(idx===0?Math.max(0,cm-2):cm))o.selected=true;sel.appendChild(o);});
   });
-
-  ['f-from-year','f-to-year'].forEach(id => {
-    const sel = document.getElementById(id);
-    for (let y = curYear - 1; y <= curYear + 1; y++) {
-      const o = document.createElement('option');
-      o.value = y; o.textContent = y;
-      if (y === curYear) o.selected = true;
-      sel.appendChild(o);
-    }
+  ['f-from-year','f-to-year'].forEach(id=>{
+    const sel=document.getElementById(id);
+    for(let y=cy-1;y<=cy+1;y++){const o=document.createElement('option');o.value=y;o.textContent=y;if(y===cy)o.selected=true;sel.appendChild(o);}
   });
 }
-
-function buildPeriod() {
-  const fm = document.getElementById('f-from-month').value;
-  const fy = document.getElementById('f-from-year').value;
-  const tm = document.getElementById('f-to-month').value;
-  const ty = document.getElementById('f-to-year').value;
-  if (fy === ty) return `${fm} – ${tm} ${ty}`;
-  return `${fm} ${fy} – ${tm} ${ty}`;
+function buildPeriod(){
+  const fm=document.getElementById('f-from-month').value,fy=document.getElementById('f-from-year').value;
+  const tm=document.getElementById('f-to-month').value,ty=document.getElementById('f-to-year').value;
+  return fy===ty?`${fm} – ${tm} ${ty}`:`${fm} ${fy} – ${tm} ${ty}`;
 }
 
-const CATS = [
-  { key: 'note-reading', name: 'r-note-reading' },
-  { key: 'aural',        name: 'r-aural'        },
-  { key: 'artistry',     name: 'r-artistry'     },
-  { key: 'musicality',   name: 'r-musicality'   },
-  { key: 'focus',        name: 'r-focus'        },
-];
-
+// ════ Sync card ════
 function syncCard() {
-  // Text fields
-  const student  = document.getElementById('f-student').value.trim();
-  const teacher  = document.getElementById('f-teacher').value.trim();
-  const feedback = document.getElementById('f-feedback').value.trim();
-
-  document.getElementById('rc-student').textContent  = student  || '—';
-  document.getElementById('rc-teacher').textContent  = teacher  || '—';
-  document.getElementById('rc-period').textContent   = buildPeriod();
-  document.getElementById('rc-feedback').textContent = feedback || '—';
-
-  // Ratings → update table cells
-  CATS.forEach(({ key, name }) => {
-    const checked = document.querySelector(`input[name="${name}"]:checked`);
-    const val = checked ? checked.value : null;
-    const row = document.getElementById('row-' + key);
-    if (!row) return;
-    row.querySelectorAll('td[data-r]').forEach(td => {
-      const active = td.dataset.r === val;
-      td.classList.toggle('sel', active);
-      td.textContent = active ? '✓' : '';
+  document.getElementById('rc-student').textContent=document.getElementById('f-student').value.trim()||'—';
+  document.getElementById('rc-teacher').textContent=document.getElementById('f-teacher').value.trim()||'—';
+  document.getElementById('rc-period').textContent=buildPeriod();
+  const feedback=document.getElementById('f-feedback').value.trim();
+  if (lessonType==='tots'){
+    document.getElementById('rc-tots-feedback').textContent=feedback||'—';
+    allTotsItems.forEach(item=>{
+      const v=(document.querySelector(`input[name="tot-${item.key}"]:checked`)||{}).value||null;
+      const row=document.getElementById('tot-row-'+item.key); if(!row)return;
+      row.querySelectorAll('td[data-r]').forEach(td=>{const a=td.dataset.r===v;td.classList.toggle('sel',a);td.textContent=a?'✓':'';});
     });
-  });
+  } else {
+    document.getElementById('rc-feedback').textContent=feedback||'—';
+    graceCats.forEach((cat,i)=>{
+      const v=(document.querySelector(`input[name="r-cat-${i}"]:checked`)||{}).value||null;
+      const row=document.getElementById(`rc-grace-row-${i}`); if(!row)return;
+      row.querySelectorAll('td[data-r]').forEach(td=>{const a=td.dataset.r===v;td.classList.toggle('sel',a);td.textContent=a?'✓':'';});
+    });
+  }
 }
 
-// ── Download PNG ──────────────────────────────────────
+// ════ Download / Print ════
 async function downloadPNG() {
-  const btn  = document.getElementById('btn-png');
-  const card = document.getElementById('report-card');
-  btn.disabled = true;
-  showToast('Generating image...');
+  const btn=document.getElementById('btn-png');
+  btn.disabled=true; btn.innerHTML='<div class="spinner-w"></div>';
   try {
-    const canvas = await html2canvas(card, {
-      scale: 2.5,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      allowTaint: false,
-    });
-    const student = document.getElementById('f-student').value.trim() || 'report';
-    const fname   = 'progress-report-' + student.toLowerCase().replace(/\s+/g, '-') + '.png';
-    const link    = document.createElement('a');
-    link.download = fname;
-    link.href     = canvas.toDataURL('image/png');
-    link.click();
+    const canvas=await html2canvas(document.getElementById('report-card'),{scale:2.5,useCORS:true,backgroundColor:'#ffffff',logging:false});
+    const a=document.createElement('a');
+    a.download='report-'+(document.getElementById('f-student').value.trim()||'report').toLowerCase().replace(/\s+/g,'-')+'.png';
+    a.href=canvas.toDataURL('image/png'); a.click();
     showToast('✓ Berhasil didownload!');
-  } catch(e) {
-    showToast('⚠ Gagal: ' + e.message);
-  } finally {
-    btn.disabled = false;
-  }
+  } catch(e){showToast('⚠ Gagal: '+e.message);}
+  finally{btn.disabled=false;btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> PNG';}
 }
+function printReport(){window.print();}
 
-// ── Save Report ───────────────────────────────────────
+// ════ Save report ════
 async function saveReport() {
-  const muridId = document.getElementById('f-murid-select').value;
-  const student = document.getElementById('f-student').value.trim();
-  if (!student) { showToast('⚠ Pilih atau isi nama murid dulu'); return; }
-
-  const ratings = {};
-  CATS.forEach(({ key, name }) => {
-    const checked = document.querySelector(`input[name="${name}"]:checked`);
-    ratings[key] = checked ? checked.value : '';
-  });
-
-  const btn = document.getElementById('btn-save');
-  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Menyimpan...';
-
+  const muridId=document.getElementById('f-murid-select').value;
+  const student=document.getElementById('f-student').value.trim();
+  if (!student){showToast('⚠ Isi nama murid dulu');return;}
+  const btn=document.getElementById('btn-save');
+  btn.disabled=true; btn.innerHTML='<div class="spinner-w"></div> Menyimpan...';
   try {
-    const res = await fetch(API, {
-      method: 'POST',
-      body: JSON.stringify({
-        action:       'add_report',
-        murid_id:     muridId || '',
-        nama_murid:   student,
-        nama_guru:    document.getElementById('f-teacher').value.trim(),
-        periode:      buildPeriod(),
-        note_reading: ratings['note-reading'],
-        aural:        ratings['aural'],
-        artistry:     ratings['artistry'],
-        musicality:   ratings['musicality'],
-        focus:        ratings['focus'],
-        feedback:     document.getElementById('f-feedback').value.trim()
-      })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    showToast('✓ Report berhasil disimpan!');
-    if (muridId) loadReports(muridId);
-  } catch(e) {
-    showToast('⚠ Gagal simpan: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpan Report';
-  }
+    if (lessonType==='tots'){
+      const ratings={};
+      allTotsItems.forEach(item=>{const c=document.querySelector(`input[name="tot-${item.key}"]:checked`);ratings[item.key]=c?c.value:'';});
+      await apiPost({action:'add_report',murid_id:muridId||'',nama_murid:student,
+        nama_guru:document.getElementById('f-teacher').value.trim(),
+        periode:buildPeriod(),tipe_les:'tots',
+        tots_data:JSON.stringify({template:totsTemplate,ratings}),
+        feedback:document.getElementById('f-feedback').value.trim()});
+    } else {
+      const r={};
+      graceCats.forEach((cat,i)=>{const c=document.querySelector(`input[name="r-cat-${i}"]:checked`);r[cat.key.replace('-','_')]=c?c.value:'';});
+      await apiPost({action:'add_report',murid_id:muridId||'',nama_murid:student,
+        nama_guru:document.getElementById('f-teacher').value.trim(),
+        periode:buildPeriod(),tipe_les:'grace',
+        note_reading:r.note_reading,aural:r.aural,artistry:r.artistry,musicality:r.musicality,focus:r.focus,
+        feedback:document.getElementById('f-feedback').value.trim()});
+    }
+    showToast('✓ Report disimpan!');
+    const eId=document.getElementById('e-murid-select').value;
+    if (eId===muridId&&muridId) loadEditReports();
+  } catch(e){showToast('⚠ Gagal: '+e.message);}
+  finally{btn.disabled=false;btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpan';}
 }
 
-// ── Load & render riwayat ─────────────────────────────
-async function loadReports(muridId) {
-  if (!muridId) return;
-  document.getElementById('riwayat-section').style.display = 'block';
-  document.getElementById('riwayat-list').innerHTML = '<div class="empty"><div class="spinner dark"></div></div>';
-  try {
-    const res  = await fetch(API + '?' + new URLSearchParams({ action: 'get_reports', murid_id: muridId }));
-    const data = await res.json();
-    renderRiwayat(data);
-  } catch(e) {
-    document.getElementById('riwayat-list').innerHTML = '<div class="empty">Gagal memuat riwayat.</div>';
-  }
+// ════ Riwayat grid ════
+const GRACE_LABELS={'excellent':'Excellent','very-good':'Very Good','good':'Good','average':'Average','':"—"};
+async function loadEditReports() {
+  const muridId=document.getElementById('e-murid-select').value;
+  const grid=document.getElementById('edit-grid');
+  if (!muridId){grid.innerHTML='<div class="empty-state">Pilih murid untuk melihat riwayat report.</div>';document.getElementById('edit-count').textContent='';return;}
+  grid.innerHTML='<div class="empty-state"><div class="spinner"></div></div>';
+  try{editCache=await apiGet({action:'get_reports',murid_id:muridId});renderEditGrid(editCache);}
+  catch(e){grid.innerHTML=`<div class="empty-state">⚠ Gagal: ${e.message}</div>`;}
 }
 
-const RATING_LABEL = { 'excellent': 'Excellent', 'very-good': 'Very Good', 'good': 'Good', 'average': 'Average', '': '—' };
-const CAT_LABEL    = { 'note-reading': 'Note Reading', 'aural': 'Aural', 'artistry': 'Artistry', 'musicality': 'Musicality', 'focus': 'Focus & Discipline' };
-
-function renderRiwayat(list) {
-  const el = document.getElementById('riwayat-list');
-  document.getElementById('riwayat-count').textContent = list.length + ' report';
-  if (!list.length) {
-    el.innerHTML = '<div class="empty">Belum ada report tersimpan.</div>';
-    return;
-  }
-  el.innerHTML = list.map(r => {
-    const ratings = [
-      { cat: 'note-reading', val: r.note_reading },
-      { cat: 'aural',        val: r.aural        },
-      { cat: 'artistry',     val: r.artistry      },
-      { cat: 'musicality',   val: r.musicality    },
-      { cat: 'focus',        val: r.focus         },
-    ];
-    const badgesHtml = ratings.map(({ cat, val }) =>
-      `<span class="rating-badge ${val || 'none'}">${CAT_LABEL[cat]}: ${RATING_LABEL[val] || '—'}</span>`
-    ).join('');
-    const feedbackHtml = r.feedback
-      ? `<div class="riwayat-feedback">${r.feedback}</div>` : '';
-    return `
-    <div class="riwayat-card">
-      <div class="riwayat-head" onclick="toggleRiwayat(this)">
-        <div>
-          <div class="riwayat-periode">📅 ${r.periode}</div>
-          <div class="riwayat-meta">Guru: ${r.nama_guru || '—'} &nbsp;·&nbsp; Disimpan: ${r.tanggal}</div>
-        </div>
-        <div class="riwayat-actions">
-          <button class="btn-del" onclick="event.stopPropagation();deleteReport('${r.id}','${r.murid_id}')">Hapus</button>
-          <span class="riwayat-chevron">▼</span>
-        </div>
-      </div>
-      <div class="riwayat-body">
-        <div class="riwayat-ratings">${badgesHtml}</div>
-        ${feedbackHtml}
+function renderEditGrid(list) {
+  document.getElementById('edit-count').textContent=list.length?list.length+' report':'';
+  const grid=document.getElementById('edit-grid');
+  if (!list.length){grid.innerHTML='<div class="empty-state">Belum ada report tersimpan.</div>';return;}
+  grid.innerHTML=list.map(r=>{
+    const isTots=r.tipe_les==='tots';
+    const typeBadge=isTots?'<span class="type-badge tots">🎵 Tots</span>':'<span class="type-badge grace">🎹 Piano</span>';
+    let ratHtml='';
+    if (isTots){
+      let td={};try{td=JSON.parse(r.tots_data||'{}');}catch(_){}
+      const rt=td.ratings||td,cnt={excellent:0,good:0,satisfactory:0,'not-yet':0};
+      Object.values(rt).forEach(v=>{if(typeof v==='string'&&cnt[v]!==undefined)cnt[v]++;});
+      ratHtml=`<div class="tots-mini">E: <b>${cnt.excellent}</b> · G: <b>${cnt.good}</b> · S: <b>${cnt.satisfactory}</b> · NY: <b>${cnt['not-yet']}</b></div>`;
+    } else {
+      ratHtml='<div class="mini-ratings">'+graceCats.map((cat)=>{
+        const val=r[cat.key.replace('-','_')]||'';
+        return `<div class="mini-row"><span class="mini-cat">${cat.label.substring(0,9)}</span><span class="mini-val ${val||'none'}">${GRACE_LABELS[val]||'—'}</span></div>`;
+      }).join('')+'</div>';
+    }
+    const fbHtml=r.feedback?`<div class="edit-feedback">${r.feedback}</div>`:'';
+    return `<div class="edit-card">
+      <div class="edit-card-top"><div class="edit-period">${r.periode}</div>${typeBadge}</div>
+      <div class="edit-meta">Guru: ${r.nama_guru||'—'} · ${r.tanggal}</div>
+      ${ratHtml}${fbHtml}
+      <div class="edit-card-actions">
+        <button class="btn-load" onclick="loadFromEdit('${r.id}')">📥 Load ke Form</button>
+        <button class="btn-del"  onclick="deleteEditReport('${r.id}')">🗑</button>
       </div>
     </div>`;
   }).join('');
 }
 
-function toggleRiwayat(head) {
-  head.classList.toggle('open');
-  head.nextElementSibling.classList.toggle('open');
-}
-
-async function deleteReport(id, muridId) {
+async function deleteEditReport(id){
   if (!confirm('Hapus report ini?')) return;
-  try {
-    const res  = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'delete_report', id }) });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    showToast('Report dihapus');
-    loadReports(muridId);
-  } catch(e) {
-    showToast('⚠ Gagal hapus: ' + e.message);
+  try{await apiPost({action:'delete_report',id});showToast('Report dihapus');loadEditReports();}
+  catch(e){showToast('⚠ Gagal: '+e.message);}
+}
+
+// ════ Load to form ════
+function parsePeriode(p){
+  const parts=p.split('–').map(s=>s.trim()); if(parts.length!==2)return null;
+  const toW=parts[1].split(' '),fromW=parts[0].split(' ');
+  if(fromW.length===1)return{fromMonth:fromW[0],fromYear:toW[1]||'',toMonth:toW[0],toYear:toW[1]||''};
+  return{fromMonth:fromW[0],fromYear:fromW[1],toMonth:toW[0],toYear:toW[1]||''};
+}
+
+function loadFromEdit(reportId){
+  const r=editCache.find(x=>x.id===reportId); if(!r){showToast('⚠ Data tidak ditemukan');return;}
+  document.getElementById('f-murid-select').value=r.murid_id;
+  const s=students.find(x=>x.id===r.murid_id);
+  if(s) document.getElementById('f-student').value=s.nama;
+  document.getElementById('f-teacher').value=r.nama_guru||'';
+  document.getElementById('f-feedback').value=r.feedback||'';
+  const period=parsePeriode(r.periode);
+  if(period){
+    document.getElementById('f-from-month').value=period.fromMonth;
+    document.getElementById('f-from-year').value=period.fromYear;
+    document.getElementById('f-to-month').value=period.toMonth;
+    document.getElementById('f-to-year').value=period.toYear;
   }
+  if (r.tipe_les==='tots'){
+    let td={};try{td=JSON.parse(r.tots_data||'{}');}catch(_){}
+    // If saved report has its own template, apply it temporarily
+    if(td.template&&td.template.trim()){totsTemplate=td.template;rebuildTots();}
+    setLessonType('tots');
+    const ratings=td.ratings||td;
+    setTimeout(()=>{
+      allTotsItems.forEach(item=>{const val=ratings[item.key]||null;document.querySelectorAll(`input[name="tot-${item.key}"]`).forEach(r=>{r.checked=r.value===val;});});
+      syncCard();
+    },30);
+  } else {
+    setLessonType('grace');
+    graceCats.forEach((cat,i)=>{
+      const val=r[cat.key.replace('-','_')]||'';
+      document.querySelectorAll(`input[name="r-cat-${i}"]`).forEach(radio=>{radio.checked=radio.value===val;});
+    });
+    syncCard();
+  }
+  switchTab('isi');
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast('✓ Data di-load! Klik PNG untuk download.');
 }
 
-// ── Print / PDF ───────────────────────────────────────
-function printReport() {
-  window.print();
-}
-
-// ── Toast ─────────────────────────────────────────────
+// ════ Toast ════
 let _tt;
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(_tt);
-  _tt = setTimeout(() => t.classList.remove('show'), 2800);
-}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2800);}
+function escH(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
-initPeriodSelects();
-loadStudents();
-syncCard();
+// ════ Init ════
+async function init() {
+  initPeriodSelects();
+  // Load settings from Sheets, then build forms
+  await loadSettings();
+  rebuildGrace();
+  rebuildTots();
+  syncCard();
+  // Show template tab content
+  document.getElementById('tmpl-loading').style.display='none';
+  document.getElementById('tmpl-content').style.display='';
+  // Load students (async, non-blocking)
+  loadStudents();
+}
+init();
 </script>
 </body>
 </html>

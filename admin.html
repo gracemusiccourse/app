@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grace Music Course — Dashboard Guru</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink:          #2a1540;
@@ -26,25 +26,19 @@
   body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
 
   /* ── Header ── */
-  header {
-    background: linear-gradient(135deg, #4a1070 0%, #8540b8 60%, #c94fa0 100%);
-    padding: 1.4rem 1.75rem;
-  }
+  header { background: linear-gradient(135deg, #4a1070 0%, #8540b8 60%, #c94fa0 100%); padding: 1.4rem 1.75rem; }
   .header-inner { display: flex; align-items: center; gap: 1rem; }
-  .header-logo {
-    width: 52px; height: 52px; object-fit: contain; flex-shrink: 0;
-    border-radius: 12px; background: rgba(255,255,255,.15); padding: 4px;
-  }
+  .header-logo { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; border-radius: 12px; background: rgba(255,255,255,.15); padding: 4px; }
   .header-label { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.7); font-weight: 500; margin-bottom: 3px; }
   header h1 { font-family: 'DM Serif Display', serif; font-size: clamp(18px,4vw,24px); font-weight: 400; line-height: 1.2; color: #fff; }
   header p { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 3px; }
 
   /* ── Tabs ── */
-  .tab-bar { background: #2a0f4a; display: flex; }
+  .tab-bar { background: #2a0f4a; display: flex; overflow-x: auto; }
   .tab-btn {
-    flex: 1; padding: 10px 6px; font-size: 11px; font-family: 'DM Sans', sans-serif;
+    flex-shrink: 0; padding: 10px 10px; font-size: 11px; font-family: 'DM Sans', sans-serif;
     font-weight: 500; letter-spacing: .04em; text-transform: uppercase;
-    background: transparent; border: none; color: #9b7ec0; cursor: pointer; transition: color .15s, background .15s;
+    background: transparent; border: none; color: #9b7ec0; cursor: pointer; transition: color .15s, background .15s; white-space: nowrap;
   }
   .tab-btn.active { color: #f3c0f0; background: #3d1466; border-bottom: 2px solid var(--pink); }
   a.tab-btn { text-decoration: none; }
@@ -110,7 +104,6 @@
   .fee-label { flex: 1; font-size: 14px; }
   .fee-amount { width: 145px; }
   .fee-amount input { text-align: right; font-variant-numeric: tabular-nums; padding: 7px 10px; }
-  .fee-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
   .total-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 0; margin-top: 6px; border-top: 2px solid var(--cream); }
   .total-label { font-size: 15px; font-weight: 500; }
@@ -122,7 +115,7 @@
   .preview-header span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #9b7ec0; font-weight: 500; }
   .preview-dots { display: flex; gap: 5px; }
   .preview-dots span { width: 8px; height: 8px; border-radius: 50%; background: #4a1a6b; }
-  pre#preview { padding: 1.25rem; font-family: 'Courier New', monospace; font-size: 12.5px; color: #d8bfee; white-space: pre-wrap; word-break: break-word; line-height: 1.75; max-height: 320px; overflow-y: auto; }
+  pre.msg-pre { padding: 1.25rem; font-family: 'Courier New', monospace; font-size: 12.5px; color: #d8bfee; white-space: pre-wrap; word-break: break-word; line-height: 1.75; max-height: 320px; overflow-y: auto; }
 
   .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; border: none; transition: transform .1s, background .15s, box-shadow .15s; }
@@ -188,11 +181,46 @@
   .toggle-switch input:checked + .toggle-slider { background: var(--success); }
   .toggle-switch input:checked + .toggle-slider::before { transform: translateX(21px); }
 
+  /* ── Template Editor ── */
+  .var-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 1.1rem; }
+  .var-chip { display: flex; align-items: center; gap: 7px; background: var(--accent-light); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; }
+  .var-chip code { font-family: 'Courier New', monospace; font-size: 12px; color: var(--accent-dark); font-weight: 700; }
+  .var-chip span { font-size: 11px; color: var(--muted); }
+  .tmpl-textarea { font-family: 'Courier New', monospace !important; font-size: 12.5px !important; line-height: 1.8 !important; min-height: 240px; }
+  .tmpl-save-bar { display: flex; align-items: center; gap: 12px; margin-top: 1rem; flex-wrap: wrap; }
+  .tmpl-status { font-size: 12.5px; color: var(--success); font-weight: 500; }
+  .tmpl-hint { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 1rem; background: var(--paper); border-radius: 8px; padding: 9px 12px; border: 1px solid var(--border); }
+
+  /* ── Income Summary ── */
+  .income-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .income-card { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .income-card-title { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+  .income-count { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .income-row { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: var(--muted); }
+  .income-row .val { color: var(--ink); font-weight: 500; }
+  .income-subtotal { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--cream); }
+  .income-total-bar { background: linear-gradient(135deg, #4a1070, #8540b8); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .income-total-label { font-size: 12px; color: rgba(255,255,255,.8); font-weight: 500; }
+  .income-total-val { font-size: 19px; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ── Pagination ── */
+  .page-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--paper); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ink); display: flex; align-items: center; justify-content: center; transition: background .15s; }
+  .page-btn:hover { background: var(--cream); }
+  .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .page-info { font-size: 12px; color: var(--muted); padding: 0 4px; }
+
+  /* ── Guru Management ── */
+  .guru-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 7px; font-size: 14px; }
+  .guru-item:last-child { margin-bottom: 0; }
+  .guru-item-name { display: flex; align-items: center; gap: 8px; }
+  .guru-item-name span { font-weight: 500; }
+
   @media (max-width: 520px) {
     .grid-2 { grid-template-columns: 1fr; }
     .btn-row { grid-template-columns: 1fr; }
     .student-picker { flex-wrap: wrap; }
-    .tab-btn { font-size: 10px; padding: 8px 3px; }
+    .tab-btn { font-size: 10px; padding: 8px 6px; }
     .fee-amount { width: 110px; }
   }
 </style>
@@ -200,10 +228,7 @@
 <body>
 
 <!-- ── Password Gate ── -->
-<div id="pw-gate" style="
-  position:fixed;inset:0;z-index:9999;
-  background:linear-gradient(135deg,#4a1070 0%,#8540b8 60%,#c94fa0 100%);
-  display:flex;align-items:center;justify-content:center;padding:1.5rem;">
+<div id="pw-gate" style="position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#4a1070 0%,#8540b8 60%,#c94fa0 100%);display:flex;align-items:center;justify-content:center;padding:1.5rem;">
   <div style="background:#fff;border-radius:20px;padding:2.5rem 2rem;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)">
     <div style="font-size:48px;margin-bottom:1rem">🔐</div>
     <div style="font-family:'DM Serif Display',serif;font-size:22px;color:#2a1540;margin-bottom:6px">Admin Dashboard</div>
@@ -212,12 +237,7 @@
       style="font-family:'DM Sans',sans-serif;font-size:15px;color:#2a1540;background:#fdfaff;border:1.5px solid #d8c5ee;border-radius:10px;padding:11px 14px;width:100%;outline:none;margin-bottom:10px;box-sizing:border-box;text-align:center;letter-spacing:.1em"
       onkeydown="if(event.key==='Enter')checkPW()">
     <div id="pw-error" style="font-size:12px;color:#c0335a;min-height:18px;margin-bottom:10px"></div>
-    <button onclick="checkPW()" style="
-      width:100%;padding:13px;border-radius:10px;border:none;
-      background:linear-gradient(135deg,#6b2d96,#c94fa0);
-      color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer">
-      Masuk
-    </button>
+    <button onclick="checkPW()" style="width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,#6b2d96,#c94fa0);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer">Masuk</button>
   </div>
 </div>
 
@@ -236,6 +256,7 @@
   <button class="tab-btn active" onclick="showPage('invoice')">💰 Invoice</button>
   <button class="tab-btn" onclick="showPage('bayar')">✅ Status Bayar</button>
   <button class="tab-btn" onclick="showPage('murid')">👥 Data Murid</button>
+  <button class="tab-btn" onclick="showPage('template')">📝 Template Pesan</button>
   <a href="index.html" class="tab-btn" style="color:#9b7ec0">← Home</a>
 </div>
 
@@ -243,7 +264,6 @@
 
   <!-- ══ PAGE: INVOICE ══ -->
   <div class="page active" id="page-invoice">
-
     <div class="section">
       <div class="section-header">
         <div class="section-header-left">
@@ -281,35 +301,33 @@
           <div class="section-title">Rincian Tagihan</div>
         </div>
       </div>
-
-      <div class="fee-row">
-        <span class="fee-label">Biaya les</span>
-        <div class="fee-amount">
-          <input type="number" id="fee-lesson" value="0" min="0" oninput="updatePreview()">
-        </div>
+      <div class="fee-row active" id="row-full">
+        <input type="checkbox" class="fee-check" id="chk-full" checked onchange="pickLesson('full')">
+        <span class="fee-label">Full lesson</span>
+        <div class="fee-amount"><input type="number" id="fee-lesson" value="0" min="0" oninput="updatePreview()"></div>
+      </div>
+      <div class="fee-row" id="row-half">
+        <input type="checkbox" class="fee-check" id="chk-half" onchange="pickLesson('half')">
+        <span class="fee-label">Half lesson</span>
+        <div class="fee-amount"><input type="number" id="fee-half" value="0" min="0" oninput="updatePreview()"></div>
       </div>
       <div class="fee-row" id="row-transport">
         <input type="checkbox" class="fee-check" id="chk-transport" checked onchange="toggleRow('transport')">
         <span class="fee-label">Transport</span>
-        <div class="fee-amount">
-          <input type="number" id="fee-transport" value="75000" min="0" oninput="updatePreview()">
-        </div>
+        <div class="fee-amount"><input type="number" id="fee-transport" value="75000" min="0" oninput="updatePreview()"></div>
       </div>
       <div class="fee-row" id="row-denda">
         <input type="checkbox" class="fee-check" id="chk-denda" onchange="toggleRow('denda')">
         <span class="fee-label">Denda (bayar di atas tgl 10)</span>
-        <div class="fee-amount">
-          <input type="number" id="fee-denda" value="50000" min="0" oninput="updatePreview()">
-        </div>
+        <div class="fee-amount"><input type="number" id="fee-denda" value="50000" min="0" oninput="updatePreview()"></div>
       </div>
       <div class="fee-row" id="row-buku">
         <input type="checkbox" class="fee-check" id="chk-buku" onchange="toggleRow('buku')">
         <span class="fee-label">Buku</span>
-        <div class="fee-amount">
-          <input type="number" id="fee-buku" value="0" min="0" oninput="updatePreview()">
-        </div>
+        <div class="fee-amount"><input type="number" id="fee-buku" value="0" min="0" oninput="updatePreview()"></div>
       </div>
-
+      <div id="extra-fees"></div>
+      <button class="btn-sm" style="margin-top:10px" onclick="addExtraFee()">+ Tambah biaya lain</button>
       <div class="total-row">
         <span class="total-label">Total</span>
         <span class="total-amount" id="total-display">Rp 0</span>
@@ -321,7 +339,7 @@
         <span>Preview Pesan WA</span>
         <div class="preview-dots"><span></span><span></span><span></span></div>
       </div>
-      <pre id="preview">Pilih murid untuk melihat preview...</pre>
+      <pre class="msg-pre" id="preview">Pilih murid untuk melihat preview...</pre>
     </div>
 
     <div class="btn-row">
@@ -346,13 +364,13 @@
         </div>
       </div>
       <div class="bayar-month-bar">
-        <select id="bayar-bulan" onchange="renderBayar()">
+        <select id="bayar-bulan" onchange="loadBayarData()">
           <option>Januari</option><option>Februari</option><option>Maret</option>
           <option>April</option><option>Mei</option><option>Juni</option>
           <option>Juli</option><option>Agustus</option><option>September</option>
           <option>Oktober</option><option>November</option><option>Desember</option>
         </select>
-        <select id="bayar-tahun" onchange="renderBayar()"></select>
+        <select id="bayar-tahun" onchange="loadBayarData()"></select>
       </div>
       <div class="bayar-summary">
         <div class="bayar-chip sudah">
@@ -364,9 +382,8 @@
           <div class="bayar-chip-label">Belum Bayar</div>
         </div>
       </div>
-      <div id="bayar-list">
-        <div class="empty"><div class="spinner dark"></div></div>
-      </div>
+      <div id="income-summary" style="margin-bottom:1.25rem"></div>
+      <div id="bayar-list"><div class="empty"><div class="spinner dark"></div></div></div>
     </div>
   </div>
 
@@ -380,30 +397,112 @@
         </div>
         <button class="btn-sm" onclick="toggleAddForm()">+ Tambah Murid</button>
       </div>
-
       <div class="add-form" id="add-form">
         <div class="grid-2" style="margin-bottom:12px">
-          <div class="field">
-            <label>Nama Murid</label>
-            <input id="f-nama" type="text" placeholder="cth. Elora">
-          </div>
-          <div class="field">
-            <label>Fee per Lesson (Rp)</label>
-            <input id="f-fee" type="number" placeholder="cth. 750000" min="0">
+          <div class="field"><label>Nama Murid</label><input id="f-nama" type="text" placeholder="cth. Elora"></div>
+          <div class="field"><label>Fee per Lesson (Rp)</label><input id="f-fee" type="number" placeholder="cth. 750000" min="0"></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px">
+          <div class="field"><label>Transport (Rp)</label><input id="f-transport" type="number" placeholder="cth. 75000" min="0"></div>
+          <div class="field"><label>Tipe Les</label>
+            <select id="f-tipe-les">
+              <option value="grace">🎹 Piano Lesson</option>
+              <option value="tots">🎵 Tots in Tune</option>
+            </select>
           </div>
         </div>
-        <div class="field" style="margin-bottom:12px">
-          <label>No. WhatsApp Orang Tua</label>
-          <input id="f-wa" type="tel" placeholder="cth. 08123456789">
+        <div class="grid-2" style="margin-bottom:12px">
+          <div class="field"><label>Nama Guru</label>
+            <select id="f-guru"><option value="">— Pilih guru —</option></select>
+          </div>
+          <div class="field"><label>No. WhatsApp Orang Tua</label><input id="f-wa" type="tel" placeholder="cth. 08123456789"></div>
         </div>
         <div style="display:flex;gap:8px">
           <button class="btn-sm primary" id="btn-save-murid" onclick="saveStudent()">Simpan</button>
           <button class="btn-sm" onclick="toggleAddForm()">Batal</button>
         </div>
+
+      </div>
+      <!-- Search -->
+      <div style="margin-bottom:1rem;position:relative">
+        <input id="murid-search" type="search" placeholder="🔍  Cari nama murid..."
+          oninput="studentSearch=this.value;studentPage=1;renderStudentList()"
+          style="padding-left:14px;font-size:14px">
       </div>
 
       <div class="student-list" id="student-list">
         <div class="empty"><div class="empty-icon">⏳</div><div>Memuat data murid...</div></div>
+      </div>
+
+      <!-- Pagination -->
+      <div id="murid-pagination" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:1rem"></div>
+    </div>
+
+    <!-- Manajemen Guru -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-header-left">
+          <div class="section-icon">👩‍🏫</div>
+          <div class="section-title">Daftar Guru</div>
+        </div>
+        <button class="btn-sm" onclick="addGuruPrompt()">+ Tambah</button>
+      </div>
+      <div id="guru-list-ui"><div class="empty" style="padding:1rem">Memuat...</div></div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE: TEMPLATE PESAN ══ -->
+  <div class="page" id="page-template">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-header-left">
+          <div class="section-icon">📝</div>
+          <div class="section-title">Template Pesan Invoice WA</div>
+        </div>
+        <button class="btn-sm danger" onclick="resetTemplate()">Reset Default</button>
+      </div>
+
+      <!-- Variable reference -->
+      <div class="tmpl-hint">
+        Gunakan variabel di bawah dalam template — otomatis terisi saat invoice dibuat.
+        <code style="display:block;margin-top:6px;font-size:11px;color:var(--muted)">{catatan_denda} hanya muncul jika baris Denda dicentang; kosong jika tidak.</code>
+      </div>
+      <div class="var-grid">
+        <div class="var-chip"><code>{nama}</code><span>Nama murid</span></div>
+        <div class="var-chip"><code>{bulan}</code><span>Bulan tagihan</span></div>
+        <div class="var-chip"><code>{tahun}</code><span>Tahun tagihan</span></div>
+        <div class="var-chip"><code>{rincian}</code><span>Baris rincian biaya</span></div>
+        <div class="var-chip"><code>{total}</code><span>Total tagihan</span></div>
+        <div class="var-chip"><code>{denda}</code><span>Jumlah denda</span></div>
+        <div class="var-chip"><code>{catatan_denda}</code><span>Catatan denda (kondisional)</span></div>
+      </div>
+
+      <!-- Template textarea -->
+      <div class="field" style="margin-bottom:1rem">
+        <label>Template</label>
+        <textarea id="tmpl-textarea" class="tmpl-textarea" oninput="renderTmplPreview()"></textarea>
+      </div>
+
+      <!-- Live preview -->
+      <div class="preview-wrap" style="margin-bottom:1rem">
+        <div class="preview-header">
+          <span>Preview (data saat ini)</span>
+          <div class="preview-dots"><span></span><span></span><span></span></div>
+        </div>
+        <pre class="msg-pre" id="tmpl-preview">—</pre>
+      </div>
+
+      <!-- Copy button in template tab -->
+      <button class="btn btn-outline" style="width:100%;margin-bottom:12px" onclick="copyTmplPreview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy Pesan (dengan data saat ini)
+      </button>
+
+      <div class="tmpl-save-bar">
+        <button class="btn-sm primary" id="btn-save-tmpl" onclick="saveTemplate()" style="padding:10px 20px;font-size:13px">
+          💾 Simpan ke Google Sheets
+        </button>
+        <span class="tmpl-status" id="tmpl-save-status"></span>
       </div>
     </div>
   </div>
@@ -416,8 +515,24 @@
     <h3>Edit Data Murid</h3>
     <input type="hidden" id="e-id">
     <div class="field" style="margin-bottom:12px"><label>Nama Murid</label><input id="e-nama" type="text"></div>
-    <div class="field" style="margin-bottom:12px"><label>Fee per Lesson (Rp)</label><input id="e-fee" type="number" min="0"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="field"><label>Fee per Lesson (Rp)</label><input id="e-fee" type="number" min="0"></div>
+      <div class="field"><label>Transport (Rp)</label><input id="e-transport" type="number" min="0" placeholder="0"></div>
+    </div>
     <div class="field" style="margin-bottom:12px"><label>No. WhatsApp Orang Tua</label><input id="e-wa" type="tel"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="field">
+        <label>Tipe Les</label>
+        <select id="e-tipe-les">
+          <option value="grace">🎹 Piano Lesson</option>
+          <option value="tots">🎵 Tots in Tune</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Nama Guru</label>
+        <select id="e-guru"><option value="">— Pilih guru —</option></select>
+      </div>
+    </div>
     <div style="display:flex;gap:8px;margin-top:16px">
       <button class="btn-sm primary" onclick="saveEdit()">Simpan</button>
       <button class="btn-sm" onclick="closeEdit()">Batal</button>
@@ -436,13 +551,208 @@
 const API = 'https://script.google.com/macros/s/AKfycbwxod20kgAUE5_PQtv6ZJPq6-9wFyPyyaPQ1yU7ZRx-HbmDC2zH9jP5WDzTo_QzjrA/exec';
 
 let students = [];
+let studentPage   = 1;
+let studentSearch = '';
+const PAGE_SIZE   = 10;
+let guruList = ['Ms. Grace','Ms. Ivy','Ms. Angelia','Ms. Jessica','Ms. Jennifer','Ms. Clarissa'];
+
+function buildGuruOptions(sel) {
+  return `<option value="">— Pilih guru —</option>` +
+    guruList.map(g => `<option value="${g}"${g===sel?' selected':''}>${g}</option>`).join('');
+}
+
+function refreshGuruSelects() {
+  ['f-guru','e-guru'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { const cur = el.value; el.innerHTML = buildGuruOptions(cur); el.value = cur; }
+  });
+}
 
 const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni',
                 'Juli','Agustus','September','Oktober','November','Desember'];
 
-// Fee diambil langsung dari objek student (disimpan di Google Sheet)
+// ════ Template Pesan ══════════════════════════════════
+const DEFAULT_WA_TEMPLATE =
+`Dear parents/students
+Mau reminder pembayaran uang les {nama} bulan {bulan}
 
-// ── Init date selects ─────────────────────────────────
+{rincian}
+
+*Total: {total}*
+{catatan_denda}
+Mohon transfer ke BCA *5200367202* an. Grace Joe
+beserta bukti transfer ya
+Thankyou☺️🙏`;
+
+let waTemplate = DEFAULT_WA_TEMPLATE;
+
+// ════ API ═════════════════════════════════════════════
+async function apiGet(params) {
+  const r = await fetch(API + '?' + new URLSearchParams(params));
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+async function apiPost(body) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) });
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  return d;
+}
+
+// ════ Settings (template pesan) ═══════════════════════
+async function loadSettings() {
+  try {
+    const s = await apiGet({ action: 'get_settings' });
+    if (s.wa_template && s.wa_template.trim()) waTemplate = s.wa_template;
+    if (s.guru_list) {
+      try { const g = JSON.parse(s.guru_list); if (g && g.length) guruList = g; } catch(_){}
+    }
+    refreshGuruSelects();
+    renderGuruListUI();
+    updatePreview();
+  } catch(e) { console.warn('Settings load failed:', e.message); }
+}
+
+async function saveGuruList() {
+  try {
+    await apiPost({ action: 'save_setting', key: 'guru_list', value: JSON.stringify(guruList) });
+  } catch(e) { showToast('⚠ Gagal simpan daftar guru'); }
+}
+
+function renderGuruListUI() {
+  const el = document.getElementById('guru-list-ui');
+  if (!el) return;
+  if (!guruList.length) {
+    el.innerHTML = '<div class="empty" style="padding:1rem">Belum ada guru. Klik "+ Tambah".</div>';
+    return;
+  }
+  el.innerHTML = guruList.map((g, i) => `
+    <div class="guru-item">
+      <div class="guru-item-name"><span>👩‍🏫</span><span>${g}</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn-sm" onclick="editGuruPrompt(${i})">Edit</button>
+        <button class="btn-sm danger" onclick="removeGuru(${i})">Hapus</button>
+      </div>
+    </div>`).join('');
+}
+
+function addGuruPrompt() {
+  const nama = prompt('Nama guru baru:');
+  if (!nama || !nama.trim()) return;
+  guruList.push(nama.trim());
+  refreshGuruSelects();
+  renderGuruListUI();
+  saveGuruList();
+  showToast(`✓ ${nama.trim()} ditambahkan`);
+}
+
+function editGuruPrompt(idx) {
+  const nama = prompt('Edit nama guru:', guruList[idx]);
+  if (!nama || !nama.trim()) return;
+  const old = guruList[idx];
+  guruList[idx] = nama.trim();
+  // Update students in memory that use old name
+  students = students.map(s => s.guru === old ? {...s, guru: nama.trim()} : s);
+  refreshGuruSelects();
+  renderGuruListUI();
+  renderStudentList();
+  saveGuruList();
+  showToast(`✓ Nama diperbarui`);
+}
+
+function removeGuru(idx) {
+  if (!confirm(`Hapus "${guruList[idx]}" dari daftar guru?`)) return;
+  guruList.splice(idx, 1);
+  refreshGuruSelects();
+  renderGuruListUI();
+  saveGuruList();
+  showToast('Guru dihapus dari daftar');
+}
+
+async function saveTemplate() {
+  const ta   = document.getElementById('tmpl-textarea');
+  const btn  = document.getElementById('btn-save-tmpl');
+  const stat = document.getElementById('tmpl-save-status');
+  waTemplate = ta.value;
+  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Menyimpan...';
+  stat.textContent = '';
+  try {
+    await apiPost({ action: 'save_setting', key: 'wa_template', value: waTemplate });
+    stat.textContent = '✓ Tersimpan!';
+    showToast('✓ Template disimpan ke Google Sheets!');
+    updatePreview();
+    setTimeout(() => stat.textContent = '', 4000);
+  } catch(e) { showToast('⚠ Gagal: ' + e.message); }
+  finally { btn.disabled = false; btn.innerHTML = '💾 Simpan ke Google Sheets'; }
+}
+
+function resetTemplate() {
+  if (!confirm('Reset template ke versi default?')) return;
+  waTemplate = DEFAULT_WA_TEMPLATE;
+  document.getElementById('tmpl-textarea').value = waTemplate;
+  renderTmplPreview();
+  updatePreview();
+}
+
+function initTemplateEditor() {
+  document.getElementById('tmpl-textarea').value = waTemplate;
+  renderTmplPreview();
+}
+
+function renderTmplPreview() {
+  const tmpl = document.getElementById('tmpl-textarea').value;
+  document.getElementById('tmpl-preview').textContent = renderTemplate(tmpl);
+}
+
+function copyTmplPreview() {
+  const text = document.getElementById('tmpl-preview').textContent;
+  navigator.clipboard.writeText(text)
+    .then(() => showToast('✓ Pesan berhasil disalin'))
+    .catch(() => showToast('Gagal menyalin'));
+}
+
+// ════ Core template renderer ══════════════════════════
+function renderTemplate(tmpl) {
+  const s = getSelected();
+  const nama         = s ? s.nama : '[nama murid]';
+  const bulan        = document.getElementById('inv-bulan').value;
+  const tahun        = document.getElementById('inv-tahun').value;
+  const isHalf       = document.getElementById('chk-half').checked;
+  const lessonFee    = lessonAmount();
+  const hasTransport = document.getElementById('chk-transport').checked;
+  const transportFee = parseInt(document.getElementById('fee-transport').value) || 0;
+  const hasDenda     = document.getElementById('chk-denda').checked;
+  const dendaFee     = parseInt(document.getElementById('fee-denda').value)     || 0;
+  const hasBuku      = document.getElementById('chk-buku').checked;
+  const bukuFee      = parseInt(document.getElementById('fee-buku').value)      || 0;
+  const total        = calcTotal();
+
+  const feeLines = [`${isHalf ? 'Half lesson fee' : 'Lesson fee'} ${fmtNum(lessonFee)}`];
+  if (hasTransport) feeLines.push(`Transport ${fmtNum(transportFee)}`);
+  if (hasDenda)     feeLines.push(`Denda payment diatas tanggal 10 ${fmtNum(dendaFee)}`);
+  if (hasBuku)      feeLines.push(`Buku ${fmtNum(bukuFee)}`);
+  getExtraFees().forEach(f => feeLines.push(`${f.nama} ${fmtNum(f.jumlah)}`));
+
+  const catatan_denda = hasDenda
+    ? `*Notes: Pembayaran di atas tanggal 10 akan dikenakan denda sebesar ${fmtNum(dendaFee)}*`
+    : '';
+
+  let msg = tmpl
+    .replace(/\{nama\}/g,           nama)
+    .replace(/\{bulan\}/g,          bulan)
+    .replace(/\{tahun\}/g,          tahun)
+    .replace(/\{rincian\}/g,        feeLines.join('\n'))
+    .replace(/\{total\}/g,          fmtNum(total))
+    .replace(/\{denda\}/g,          fmtNum(dendaFee))
+    .replace(/\{catatan_denda\}/g,  catatan_denda);
+
+  // Clean up extra blank lines when catatan_denda is empty
+  msg = msg.replace(/\n{3,}/g, '\n\n').trim();
+  return msg;
+}
+
+// ════ Init date selects ═══════════════════════════════
 function initDateSelects() {
   const now = new Date();
   const curMonth = MONTHS[now.getMonth()];
@@ -462,31 +772,19 @@ function initDateSelects() {
   });
 }
 
-// ── Tabs ──────────────────────────────────────────────
+// ════ Tabs ════════════════════════════════════════════
 function showPage(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.tab-btn')[{ invoice: 0, bayar: 1, murid: 2 }[name]].classList.add('active');
-  if (name === 'murid') renderStudentList();
-  if (name === 'bayar') renderBayar();
+  const idx = { invoice: 0, bayar: 1, murid: 2, template: 3 }[name];
+  if (idx !== undefined) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  if (name === 'murid')    renderStudentList();
+  if (name === 'bayar')    loadBayarData();
+  if (name === 'template') initTemplateEditor();
 }
 
-// ── API ───────────────────────────────────────────────
-async function apiGet(params) {
-  const r = await fetch(API + '?' + new URLSearchParams(params));
-  const d = await r.json();
-  if (d.error) throw new Error(d.error);
-  return d;
-}
-async function apiPost(body) {
-  const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) });
-  const d = await r.json();
-  if (d.error) throw new Error(d.error);
-  return d;
-}
-
-// ── Toast / Loading ───────────────────────────────────
+// ════ Toast / Loading ═════════════════════════════════
 let toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -500,7 +798,7 @@ function showLoading(msg) {
 }
 function hideLoading() { document.getElementById('loading-overlay').classList.remove('open'); }
 
-// ── Students ──────────────────────────────────────────
+// ════ Students ════════════════════════════════════════
 async function loadStudents() {
   showLoading('Memuat data murid...');
   try {
@@ -528,7 +826,7 @@ function getSelected() {
   return students.find(s => s.id === id) || null;
 }
 
-// ── Toggle fee row highlight ──────────────────────────
+// ════ Toggle fee row ══════════════════════════════════
 function toggleRow(name) {
   const checked = document.getElementById('chk-' + name).checked;
   document.getElementById('row-' + name).classList.toggle('active', checked);
@@ -542,65 +840,90 @@ function initRowStates() {
   });
 }
 
-// ── Invoice ───────────────────────────────────────────
+// ════ Invoice ═════════════════════════════════════════
 function onSelectMurid() {
   const s = getSelected();
   if (s) {
-    // auto-fill fee dari data murid (tersimpan di Google Sheet)
-    document.getElementById('fee-lesson').value = s.fee || '';
+    document.getElementById('fee-lesson').value   = s.fee || '';
+    document.getElementById('fee-half').value     = Math.round((s.fee || 0) / 2);
+    const tr = s.transport || 0;
+    document.getElementById('fee-transport').value = tr;
+    document.getElementById('chk-transport').checked = tr > 0;
+    document.getElementById('row-transport').classList.toggle('active', tr > 0);
   }
+  pickLesson('full');
+  extraFees = []; renderExtraFees();
   updatePreview();
 }
 
-function fmtNum(n) {
-  return n.toLocaleString('id-ID');
+// Full / Half lesson — wajib salah satu
+function pickLesson(type) {
+  const isHalf = type === 'half';
+  document.getElementById('chk-full').checked = !isHalf;
+  document.getElementById('chk-half').checked = isHalf;
+  document.getElementById('row-full').classList.toggle('active', !isHalf);
+  document.getElementById('row-half').classList.toggle('active', isHalf);
+  updatePreview();
 }
 
+function lessonAmount() {
+  const id = document.getElementById('chk-half').checked ? 'fee-half' : 'fee-lesson';
+  return parseInt(document.getElementById(id).value) || 0;
+}
+
+// Biaya lain (lomba, dll) — bisa tambah beberapa
+let extraFees = [];
+function addExtraFee() {
+  extraFees.push({ nama: '', jumlah: 0 });
+  renderExtraFees();
+  const inputs = document.querySelectorAll('#extra-fees .extra-nama');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+function removeExtraFee(i) { extraFees.splice(i, 1); renderExtraFees(); updatePreview(); }
+function setExtraFee(i, key, val) {
+  extraFees[i][key] = key === 'jumlah' ? (parseInt(val) || 0) : val;
+  updatePreview();
+}
+function renderExtraFees() {
+  const el = document.getElementById('extra-fees');
+  if (!el) return;
+  el.innerHTML = extraFees.map((f, i) => `
+    <div class="fee-row active">
+      <input type="text" class="extra-nama" placeholder="cth. Biaya lomba" value="${f.nama.replace(/"/g,'&quot;')}"
+        oninput="setExtraFee(${i},'nama',this.value)" style="flex:1;padding:7px 10px;font-size:14px">
+      <div class="fee-amount"><input type="number" min="0" value="${f.jumlah || ''}" placeholder="0"
+        oninput="setExtraFee(${i},'jumlah',this.value)"></div>
+      <button class="btn-sm danger" style="padding:6px 10px" onclick="removeExtraFee(${i})">✕</button>
+    </div>`).join('');
+}
+function getExtraFees() {
+  return extraFees.filter(f => f.nama.trim() && f.jumlah > 0)
+                  .map(f => ({ nama: f.nama.trim(), jumlah: f.jumlah }));
+}
+
+function fmtNum(n) { return n.toLocaleString('id-ID'); }
+
 function calcTotal() {
-  const lesson    = parseInt(document.getElementById('fee-lesson').value)    || 0;
+  const lesson    = lessonAmount();
   const transport = document.getElementById('chk-transport').checked
                   ? (parseInt(document.getElementById('fee-transport').value) || 0) : 0;
   const denda     = document.getElementById('chk-denda').checked
                   ? (parseInt(document.getElementById('fee-denda').value)    || 0) : 0;
   const buku      = document.getElementById('chk-buku').checked
                   ? (parseInt(document.getElementById('fee-buku').value)     || 0) : 0;
-  return lesson + transport + denda + buku;
+  const extra     = getExtraFees().reduce((a, f) => a + f.jumlah, 0);
+  return lesson + transport + denda + buku + extra;
 }
+
+function buildMsg() { return renderTemplate(waTemplate); }
 
 function updatePreview() {
-  const total = calcTotal();
-  document.getElementById('total-display').textContent = 'Rp ' + fmtNum(total);
+  document.getElementById('total-display').textContent = 'Rp ' + fmtNum(calcTotal());
   document.getElementById('preview').textContent = buildMsg();
-}
-
-function buildMsg() {
-  const s = getSelected();
-  const nama  = s ? s.nama : '[nama murid]';
-  const bulan = document.getElementById('inv-bulan').value;
-
-  const lessonFee    = parseInt(document.getElementById('fee-lesson').value)    || 0;
-  const hasTransport = document.getElementById('chk-transport').checked;
-  const transportFee = parseInt(document.getElementById('fee-transport').value) || 0;
-  const hasDenda     = document.getElementById('chk-denda').checked;
-  const dendaFee     = parseInt(document.getElementById('fee-denda').value)     || 0;
-  const hasBuku      = document.getElementById('chk-buku').checked;
-  const bukuFee      = parseInt(document.getElementById('fee-buku').value)      || 0;
-  const total        = calcTotal();
-
-  const feeLines = [];
-  feeLines.push(`Lesson fee ${fmtNum(lessonFee)}`);
-  if (hasTransport) feeLines.push(`Transport ${fmtNum(transportFee)}`);
-  if (hasDenda)     feeLines.push(`Denda payment diatas tanggal 10 ${fmtNum(dendaFee)}`);
-  if (hasBuku)      feeLines.push(`Buku ${fmtNum(bukuFee)}`);
-
-  const parts = [];
-  parts.push(`Dear parents/students\nMau reminder pembayaran uang les ${nama} bulan ${bulan}`);
-  parts.push(feeLines.join('\n'));
-  parts.push(`*Total: ${fmtNum(total)}*`);
-  if (hasDenda) parts.push(`*Notes: Pembayaran di atas tanggal 10 akan dikenakan denda sebesar ${fmtNum(dendaFee)}*`);
-  parts.push(`Mohon transfer ke BCA *5200367202* an. Grace Joe\nbeserta bukti transfer ya\nThankyou\u263A\uFE0F\uD83D\uDE4F`);
-
-  return parts.join('\n\n');
+  // If template tab is open, refresh its preview too
+  if (document.getElementById('page-template').classList.contains('active')) {
+    renderTmplPreview();
+  }
 }
 
 function copyMsg() {
@@ -609,40 +932,57 @@ function copyMsg() {
     .catch(() => showToast('Gagal menyalin'));
 }
 
+function normalizeWA(raw) {
+  let n = raw.replace(/\D/g, ''); // strip semua selain angka
+  if (n.startsWith('62'))     return n;           // 628xxx → sudah benar
+  if (n.startsWith('0'))      return '62' + n.slice(1); // 08xxx → 628xxx
+  if (n.startsWith('8'))      return '62' + n;    // 8xxx → 628xxx
+  return n;
+}
+
 function sendWA() {
   const s = getSelected();
   if (!s) { showToast('⚠ Pilih murid dulu'); return; }
-  let wa = s.wa.replace(/\D/g, '');
-  if (wa.startsWith('0')) wa = '62' + wa.slice(1);
+  const wa = normalizeWA(s.wa);
   window.open(`https://wa.me/${wa}?text=${encodeURIComponent(buildMsg())}`, '_blank');
 }
 
-// ── Status Bayar ──────────────────────────────────────
-function bayarKey() {
-  const b = document.getElementById('bayar-bulan').value;
-  const t = document.getElementById('bayar-tahun').value;
-  return `gmc_bayar_${t}_${b}`;
+// ════ Status Bayar ════════════════════════════════════
+let bayarCache = {};
+let bayarSaving = false;
+
+function bayarMonthYear() {
+  return {
+    month: document.getElementById('bayar-bulan').value,
+    year:  document.getElementById('bayar-tahun').value
+  };
 }
 
-function getBayarData() {
-  try { return JSON.parse(localStorage.getItem(bayarKey()) || '{}'); }
-  catch { return {}; }
-}
-
-function setBayarData(data) {
-  localStorage.setItem(bayarKey(), JSON.stringify(data));
-}
-
-function toggleBayar(studentId, checked) {
-  const data = getBayarData();
-  if (checked) data[studentId] = true;
-  else delete data[studentId];
-  setBayarData(data);
+async function loadBayarData() {
+  const { month, year } = bayarMonthYear();
+  document.getElementById('bayar-list').innerHTML = '<div class="empty"><div class="spinner dark"></div></div>';
+  try {
+    bayarCache = await apiGet({ action: 'get_bayar', year, month });
+  } catch(e) {
+    bayarCache = {};
+    showToast('⚠ Gagal memuat status bayar');
+  }
   renderBayar();
 }
 
+async function toggleBayar(studentId, checked) {
+  if (checked) bayarCache[studentId] = true; else delete bayarCache[studentId];
+  renderBayar(); // update UI instantly
+  const { month, year } = bayarMonthYear();
+  try {
+    await apiPost({ action: 'save_bayar', year, month, data: bayarCache });
+  } catch(e) {
+    showToast('⚠ Gagal simpan status bayar');
+  }
+}
+
 function renderBayar() {
-  const data   = getBayarData();
+  const data   = bayarCache;
   const sorted = [...students].sort((a,b) => a.nama.localeCompare(b.nama));
   const el     = document.getElementById('bayar-list');
 
@@ -657,12 +997,7 @@ function renderBayar() {
   document.getElementById('count-sudah').textContent = sudah;
   document.getElementById('count-belum').textContent = sorted.length - sudah;
 
-  // belum bayar dulu, sudah bayar di bawah
-  const ordered = [
-    ...sorted.filter(s => !data[s.id]),
-    ...sorted.filter(s =>  data[s.id])
-  ];
-
+  const ordered = [...sorted.filter(s => !data[s.id]), ...sorted.filter(s => data[s.id])];
   el.innerHTML = ordered.map(s => {
     const paid = !!data[s.id];
     const fee  = s.fee || 0;
@@ -679,31 +1014,88 @@ function renderBayar() {
       </label>
     </div>`;
   }).join('');
+
+  renderIncomeSummary();
 }
 
-// ── Student CRUD ──────────────────────────────────────
+function renderIncomeSummary() {
+  const el = document.getElementById('income-summary');
+  if (!el || !students.length) { if (el) el.innerHTML = ''; return; }
+
+  const paid = students.filter(s => bayarCache[s.id]);
+  const sum  = (arr, key) => arr.reduce((a, s) => a + (Number(s[key]) || 0), 0);
+  const bulan = document.getElementById('bayar-bulan').value;
+  const tahun = document.getElementById('bayar-tahun').value;
+
+  // Unique gurus (blank → tampil "Belum Ditentukan")
+  const guruNames = [...new Set(students.map(s => s.guru || ''))].sort((a, b) => {
+    if (!a) return 1; if (!b) return -1; return a.localeCompare(b);
+  });
+
+  let grandTotal = 0;
+  const cards = guruNames.map(guru => {
+    const gAll   = students.filter(s => (s.guru || '') === guru);
+    const gPaid  = paid.filter(s => (s.guru || '') === guru);
+    const piano  = gAll.filter(s => (s.tipe_les || 'grace') !== 'tots');
+    const tots   = gAll.filter(s => s.tipe_les === 'tots');
+    const pPiano = gPaid.filter(s => (s.tipe_les || 'grace') !== 'tots');
+    const pTots  = gPaid.filter(s => s.tipe_les === 'tots');
+
+    const pLes = sum(pPiano,'fee'); const pTrn = sum(pPiano,'transport');
+    const tLes = sum(pTots,'fee');  const tTrn = sum(pTots,'transport');
+    const sub  = pLes + pTrn + tLes + tTrn;
+    grandTotal += sub;
+
+    const pianoRow = piano.length
+      ? `<div class="income-row"><span>🎹 Piano (${pPiano.length}/${piano.length} bayar)</span><span class="val">Rp ${fmtNum(pLes+pTrn)}</span></div>` : '';
+    const totsRow  = tots.length
+      ? `<div class="income-row"><span>🎵 Tots (${pTots.length}/${tots.length} bayar)</span><span class="val">Rp ${fmtNum(tLes+tTrn)}</span></div>` : '';
+
+    return `
+    <div class="income-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="income-card-title" style="margin-bottom:0">👩‍🏫 ${guru || 'Belum Ditentukan'}</div>
+        <div style="font-size:11px;color:var(--muted)">${gPaid.length}/${gAll.length} murid</div>
+      </div>
+      ${pianoRow}${totsRow}
+      <div class="income-subtotal"><span>Subtotal</span><span>Rp ${fmtNum(sub)}</span></div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px">${cards}</div>
+    <div class="income-total-bar">
+      <span class="income-total-label">💰 Total Pemasukan ${bulan} ${tahun}</span>
+      <span class="income-total-val">Rp ${fmtNum(grandTotal)}</span>
+    </div>`;
+}
+
+// ════ Student CRUD ════════════════════════════════════
 function toggleAddForm() {
   const f = document.getElementById('add-form');
   f.classList.toggle('open');
   if (f.classList.contains('open')) {
-    ['f-nama','f-fee','f-wa'].forEach(id => document.getElementById(id).value = '');
+    ['f-nama','f-fee','f-wa','f-transport'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-tipe-les').value = 'grace';
+    document.getElementById('f-guru').value = '';
     document.getElementById('f-nama').focus();
   }
 }
 
 async function saveStudent() {
-  const nama = document.getElementById('f-nama').value.trim();
-  const fee  = parseInt(document.getElementById('f-fee').value) || 0;
-  const wa   = document.getElementById('f-wa').value.trim();
+  const nama      = document.getElementById('f-nama').value.trim();
+  const fee       = parseInt(document.getElementById('f-fee').value) || 0;
+  const wa        = document.getElementById('f-wa').value.trim();
+  const transport = parseInt(document.getElementById('f-transport').value) || 0;
+  const tipe_les  = document.getElementById('f-tipe-les').value;
+  const guru      = document.getElementById('f-guru').value;
   if (!nama || !wa) { showToast('⚠ Nama dan nomor WA wajib diisi'); return; }
   const btn = document.getElementById('btn-save-murid');
   btn.disabled = true; btn.textContent = 'Menyimpan...';
   try {
-    const result = await apiPost({ action: 'add_murid', nama, wa, fee });
-    students.push({ id: result.id, nama, wa, fee });
-    toggleAddForm();
-    renderStudentList();
-    refreshSelect();
+    const result = await apiPost({ action: 'add_murid', nama, wa, fee, transport, tipe_les, guru });
+    students.push({ id: result.id, nama, wa, fee, transport, tipe_les, guru });
+    toggleAddForm(); renderStudentList(); refreshSelect();
     showToast(`✓ ${nama} berhasil ditambahkan`);
   } catch(e) { showToast('⚠ Gagal: ' + e.message); }
   finally { btn.disabled = false; btn.textContent = 'Simpan'; }
@@ -723,23 +1115,30 @@ async function deleteStudent(id) {
 function openEdit(id) {
   const s = students.find(x => x.id === id);
   if (!s) return;
-  document.getElementById('e-id').value   = s.id;
-  document.getElementById('e-nama').value = s.nama;
-  document.getElementById('e-fee').value  = s.fee || '';
-  document.getElementById('e-wa').value   = s.wa;
+  document.getElementById('e-id').value        = s.id;
+  document.getElementById('e-nama').value      = s.nama;
+  document.getElementById('e-fee').value       = s.fee || '';
+  document.getElementById('e-wa').value        = s.wa;
+  document.getElementById('e-transport').value = s.transport || '';
+  document.getElementById('e-tipe-les').value  = s.tipe_les || 'grace';
+  document.getElementById('e-guru').innerHTML  = buildGuruOptions(s.guru || '');
+  document.getElementById('e-guru').value      = s.guru || '';
   document.getElementById('edit-overlay').classList.add('open');
 }
 function closeEdit() { document.getElementById('edit-overlay').classList.remove('open'); }
 
 async function saveEdit() {
-  const id   = document.getElementById('e-id').value;
-  const nama = document.getElementById('e-nama').value.trim();
-  const fee  = parseInt(document.getElementById('e-fee').value) || 0;
-  const wa   = document.getElementById('e-wa').value.trim();
+  const id        = document.getElementById('e-id').value;
+  const nama      = document.getElementById('e-nama').value.trim();
+  const fee       = parseInt(document.getElementById('e-fee').value) || 0;
+  const wa        = document.getElementById('e-wa').value.trim();
+  const transport = parseInt(document.getElementById('e-transport').value) || 0;
+  const tipe_les  = document.getElementById('e-tipe-les').value;
+  const guru      = document.getElementById('e-guru').value;
   if (!nama || !wa) { showToast('⚠ Nama dan nomor WA wajib diisi'); return; }
   try {
-    await apiPost({ action: 'update_murid', id, nama, wa, fee });
-    students = students.map(s => s.id === id ? {...s, nama, wa, fee} : s);
+    await apiPost({ action: 'update_murid', id, nama, wa, fee, transport, tipe_les, guru });
+    students = students.map(s => s.id === id ? {...s, nama, wa, fee, transport, tipe_les, guru} : s);
     closeEdit(); renderStudentList(); refreshSelect();
     showToast(`✓ Data ${nama} diperbarui`);
   } catch(e) { showToast('⚠ Gagal: ' + e.message); }
@@ -750,21 +1149,44 @@ function initials(nama) {
 }
 
 function renderStudentList() {
+  const el   = document.getElementById('student-list');
+  const pgEl = document.getElementById('murid-pagination');
+
+  const q      = studentSearch.toLowerCase().trim();
   const sorted = [...students].sort((a,b) => a.nama.localeCompare(b.nama));
-  const el = document.getElementById('student-list');
-  if (!sorted.length) {
-    el.innerHTML = `<div class="empty"><div class="empty-icon">🎵</div><div>Belum ada data murid.<br>Klik "+ Tambah Murid" untuk mulai.</div></div>`;
+  const filtered = q ? sorted.filter(s => s.nama.toLowerCase().includes(q)) : sorted;
+
+  if (!filtered.length) {
+    el.innerHTML = q
+      ? `<div class="empty"><div class="empty-icon">🔍</div><div>Tidak ada murid dengan nama "<strong>${studentSearch}</strong>".</div></div>`
+      : `<div class="empty"><div class="empty-icon">🎵</div><div>Belum ada data murid.<br>Klik "+ Tambah Murid" untuk mulai.</div></div>`;
+    if (pgEl) pgEl.innerHTML = '';
     return;
   }
-  el.innerHTML = sorted.map(s => {
-    const fee = s.fee || 0;
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  if (studentPage > totalPages) studentPage = totalPages;
+  const page = filtered.slice((studentPage-1)*PAGE_SIZE, studentPage*PAGE_SIZE);
+
+  el.innerHTML = page.map(s => {
+    const fee       = s.fee || 0;
+    const transport = s.transport || 0;
+    const tipeLes   = s.tipe_les || 'grace';
+    const tipeBadge = tipeLes === 'tots'
+      ? `<span class="student-card-fee" style="background:var(--pink-light);color:var(--pink)">🎵 Tots in Tune</span>`
+      : `<span class="student-card-fee" style="background:var(--accent-light);color:var(--accent-dark)">🎹 Piano Lesson</span>`;
     return `
     <div class="student-card">
       <div class="avatar">${initials(s.nama)}</div>
       <div class="student-card-info">
         <div class="student-card-name">${s.nama}</div>
         <div class="student-card-meta">📱 ${s.wa}</div>
-        ${fee ? `<span class="student-card-fee">💵 Rp ${fmtNum(fee)}/lesson</span>` : ''}
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+          ${fee ? `<span class="student-card-fee">💵 Rp ${fmtNum(fee)}/lesson</span>` : ''}
+          ${transport ? `<span class="student-card-fee" style="background:#e8f5ee;color:#1a7a4a">🚗 Rp ${fmtNum(transport)}</span>` : ''}
+          ${tipeBadge}
+          ${s.guru ? `<span class="student-card-fee" style="background:#f0e8ff;color:#6b2d96">👩‍🏫 ${s.guru}</span>` : ''}
+        </div>
       </div>
       <div class="student-card-actions">
         <button class="btn-sm" onclick="openEdit('${s.id}')">Edit</button>
@@ -772,9 +1194,29 @@ function renderStudentList() {
       </div>
     </div>`;
   }).join('');
+
+  // Pagination
+  if (!pgEl) return;
+  if (totalPages <= 1) { pgEl.innerHTML = ''; return; }
+
+  const start = (studentPage-1)*PAGE_SIZE + 1;
+  const end   = Math.min(studentPage*PAGE_SIZE, filtered.length);
+  let html = `<button class="page-btn" onclick="gotoPage(${studentPage-1})" ${studentPage===1?'disabled':''}>‹</button>`;
+  for (let p = 1; p <= totalPages; p++) {
+    html += `<button class="page-btn${p===studentPage?' active':''}" onclick="gotoPage(${p})">${p}</button>`;
+  }
+  html += `<button class="page-btn" onclick="gotoPage(${studentPage+1})" ${studentPage===totalPages?'disabled':''}>›</button>`;
+  html += `<span class="page-info">${start}–${end} dari ${filtered.length}</span>`;
+  pgEl.innerHTML = html;
 }
 
-// ── Password gate ─────────────────────────────────────
+function gotoPage(p) {
+  studentPage = p;
+  renderStudentList();
+  document.getElementById('murid-search')?.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ════ Password gate ═══════════════════════════════════
 function checkPW() {
   const val = document.getElementById('pw-input').value;
   if (val === 'invoice123') {
@@ -787,13 +1229,17 @@ function checkPW() {
   }
 }
 
-// Init
+// ════ Init ════════════════════════════════════════════
 if (sessionStorage.getItem('gmc_admin_auth') === '1') {
   document.getElementById('pw-gate').style.display = 'none';
 }
 initDateSelects();
 initRowStates();
+refreshGuruSelects();
+renderGuruListUI();
 loadStudents();
+loadSettings();  // load WA template + guru list dari Sheets (non-blocking)
+loadBayarData(); // load status bayar dari Sheets
 updatePreview();
 </script>
 </body>
