@@ -84,6 +84,7 @@
   .tag { display:inline-block; border-radius:5px; padding:1px 7px; font-size:10.5px; font-weight:600; }
   .tag.izin { background:#ffe2bf; color:var(--warn); }
   .tag.utang { background:var(--pink-light); color:var(--pink); }
+  .tag.trial { background:#e3f2ff; color:#1a5fa0; }
   .warn { color:var(--red); font-weight:500; }
 
   /* Utang view */
@@ -175,13 +176,21 @@
   <div class="modal-box">
     <h3 id="m-title">Tambah Jadwal</h3>
     <input type="hidden" id="m-id">
-    <div class="field"><label>Hari</label><select id="m-hari" onchange="checkConflict()"></select></div>
+    <div class="field"><label>Jenis</label>
+      <select id="m-jenis" onchange="toggleJenis();checkConflict()">
+        <option value="murid">🎹 Murid terdaftar (rutin tiap minggu)</option>
+        <option value="trial">⭐ Trial / nama manual (sekali, tanggal tertentu)</option>
+      </select>
+    </div>
+    <div class="field" id="f-hari"><label>Hari</label><select id="m-hari" onchange="checkConflict()"></select></div>
+    <div class="field" id="f-tanggal" style="display:none"><label>Tanggal</label><input type="date" id="m-tanggal" onchange="checkConflict()"></div>
     <div class="grid-2">
       <div class="field"><label>Jam mulai</label><input type="time" id="m-mulai" onchange="autoSelesai();checkConflict()"></div>
       <div class="field"><label>Jam selesai</label><input type="time" id="m-selesai" onchange="checkConflict()"></div>
     </div>
     <div class="field"><label>Guru</label><select id="m-guru" onchange="checkConflict()"></select></div>
-    <div class="field">
+    <div class="field" id="f-nama" style="display:none"><label>Nama (trial)</label><input type="text" id="m-nama" placeholder="cth. Kevin (trial)"></div>
+    <div class="field" id="f-murid">
       <label>Murid</label>
       <input type="search" id="m-cari" placeholder="🔍 Cari nama murid..." oninput="fillMuridSelect()" style="margin-bottom:6px">
       <select id="m-murid" size="6" style="padding:4px"></select>
@@ -262,6 +271,12 @@ function mondayOf(offset) {
   return d;
 }
 function dateOfHari(hari) { const d = mondayOf(weekOffset); d.setDate(d.getDate() + HARI.indexOf(hari)); return d; }
+function hariOfIso(isoStr) { const [y,m,d] = isoStr.split('-').map(Number); return HARI[(new Date(y, m-1, d).getDay() + 6) % 7]; }
+// Semua slot yang berlaku pada hari+tanggal tertentu (rutin + trial di tanggal itu)
+function slotsOn(hari, tanggal) {
+  return jadwal.filter(j => j.trial ? j.tanggal === tanggal : j.hari === hari);
+}
+function slotName(s) { if (s.trial) return s.nama || 'Trial'; const m = muridOf(s.murid_id); return m ? m.nama : ''; }
 
 function utangOf(muridId) {
   const izin  = absen.filter(a => a.murid_id === muridId && a.type === 'izin').length;
@@ -289,8 +304,8 @@ function updateUtangBadge() {
 function renderDayTabs() {
   const todayIso = iso(new Date());
   document.getElementById('day-tabs').innerHTML = HARI.map(h => {
-    const n = jadwal.filter(j => j.hari === h).length;
     const d = dateOfHari(h);
+    const n = slotsOn(h, iso(d)).length;
     const isToday = iso(d) === todayIso;
     return `<button class="day-btn${h===hariAktif?' active':''}${isToday?' today':''}" onclick="hariAktif='${h}';render()">
       <span class="dname">${h}</span><span class="cnt">${d.getDate()} ${BULAN[d.getMonth()]} · ${n ? n+' sesi' : '–'}</span></button>`;
@@ -317,7 +332,7 @@ function render() {
   const el = document.getElementById('list');
   const fGuru = document.getElementById('filter-guru').value;
   const tanggal = iso(dateOfHari(hariAktif));
-  const slots = jadwal.filter(j => j.hari === hariAktif && (!fGuru || j.guru === fGuru));
+  const slots = slotsOn(hariAktif, tanggal).filter(j => !fGuru || j.guru === fGuru);
 
   if (!slots.length) {
     el.innerHTML = `<div class="empty"><div class="empty-icon">🗓️</div>Belum ada jadwal hari ${hariAktif}${fGuru ? ' untuk '+esc(fGuru) : ''}.<br>Klik "+ Tambah Jadwal".</div>`;
@@ -335,18 +350,20 @@ function render() {
         <div class="guru-count">${gs.length} sesi</div>
       </div>
       ${gs.map(s => {
-        const m = muridOf(s.murid_id);
+        const m = s.trial ? null : muridOf(s.murid_id);
         const bentrok = gs.some(o => o.id !== s.id && overlaps(o, s));
-        const izin = izinRecord(s.id, tanggal);
+        const izin = s.trial ? null : izinRecord(s.id, tanggal);
         const ut = m ? utangOf(m.id).sisa : 0;
         const tipe = m ? (m.tipe_les === 'tots' ? '🎵 Tots in Tune' : '🎹 Piano Lesson') : '';
+        const nameHtml = s.trial ? esc(s.nama || 'Trial')
+                       : m ? esc(m.nama) : '<span class="warn">Murid sudah dihapus</span>';
         return `
         <div class="slot${izin?' is-izin':bentrok?' conflict':''}">
           <div class="slot-time">${fmtTime(s.mulai)}–${fmtTime(s.selesai)}</div>
           <div class="slot-info">
-            <div class="slot-murid">${m ? esc(m.nama) : '<span class="warn">Murid sudah dihapus</span>'}</div>
+            <div class="slot-murid">${nameHtml}</div>
             <div class="slot-meta">
-              <span>${tipe}</span>
+              ${s.trial ? '<span class="tag trial">TRIAL</span>' : `<span>${tipe}</span>`}
               ${izin ? '<span class="tag izin">IZIN</span>' : ''}
               ${ut ? `<span class="tag utang">Utang ${ut}x</span>` : ''}
               ${bentrok && !izin ? '<span class="warn">⚠ jam bentrok</span>' : ''}
@@ -479,6 +496,11 @@ function openModal(id) {
   document.getElementById('m-id').value = s ? s.id : '';
   document.getElementById('m-hari').innerHTML = HARI.map(h => `<option>${h}</option>`).join('');
   document.getElementById('m-hari').value = s ? s.hari : hariAktif;
+  document.getElementById('m-jenis').value = s && s.trial ? 'trial' : 'murid';
+  document.getElementById('m-jenis').disabled = !!s; // jenis tidak bisa diubah saat edit
+  document.getElementById('m-tanggal').value = s && s.trial ? s.tanggal : iso(dateOfHari(hariAktif));
+  document.getElementById('m-nama').value = s && s.trial ? (s.nama || '') : '';
+  toggleJenis();
   document.getElementById('m-mulai').value = s ? s.mulai : '15:00';
   document.getElementById('m-selesai').value = s ? s.selesai : '15:45';
   const fGuru = document.getElementById('filter-guru').value;
@@ -498,9 +520,30 @@ function autoSelesai() {
   document.getElementById('m-selesai').value = String(Math.floor(t/60) % 24).padStart(2,'0') + ':' + String(t%60).padStart(2,'0');
 }
 
+function toggleJenis() {
+  const trial = document.getElementById('m-jenis').value === 'trial';
+  document.getElementById('f-hari').style.display    = trial ? 'none' : '';
+  document.getElementById('f-tanggal').style.display = trial ? '' : 'none';
+  document.getElementById('f-nama').style.display    = trial ? '' : 'none';
+  document.getElementById('f-murid').style.display   = trial ? 'none' : '';
+}
+
 function formSlot() {
+  const id = document.getElementById('m-id').value || String(Date.now());
+  if (document.getElementById('m-jenis').value === 'trial') {
+    const tanggal = document.getElementById('m-tanggal').value;
+    return {
+      id, trial: true,
+      nama:    document.getElementById('m-nama').value.trim(),
+      tanggal,
+      hari:    tanggal ? hariOfIso(tanggal) : '',
+      mulai:   document.getElementById('m-mulai').value,
+      selesai: document.getElementById('m-selesai').value,
+      guru:    document.getElementById('m-guru').value,
+    };
+  }
   return {
-    id:       document.getElementById('m-id').value || String(Date.now()),
+    id,
     hari:     document.getElementById('m-hari').value,
     mulai:    document.getElementById('m-mulai').value,
     selesai:  document.getElementById('m-selesai').value,
@@ -513,16 +556,21 @@ function checkConflict() {
   const f = formSlot();
   const w = document.getElementById('m-warning');
   if (!f.mulai || !f.selesai) { w.textContent = ''; return; }
-  const clash = jadwal.find(j => j.id !== f.id && j.hari === f.hari && j.guru === f.guru && overlaps(j, f));
+  // Trial: cek terhadap jadwal di tanggal itu. Rutin: cek terhadap rutin di hari itu + trial yang jatuh di hari itu.
+  const pool = f.trial ? slotsOn(f.hari, f.tanggal) : jadwal.filter(j => j.hari === f.hari);
+  const clash = pool.find(j => j.id !== f.id && j.guru === f.guru && overlaps(j, f));
   if (clash) {
-    const m = muridOf(clash.murid_id);
-    w.textContent = `⚠ Bentrok dengan ${m ? m.nama : 'murid lain'} (${fmtTime(clash.mulai)}–${fmtTime(clash.selesai)}). Tetap bisa disimpan.`;
+    const when = clash.trial ? ` pada ${fmtDate(clash.tanggal)}` : '';
+    w.textContent = `⚠ Bentrok dengan ${slotName(clash) || 'murid lain'}${when} (${fmtTime(clash.mulai)}–${fmtTime(clash.selesai)}). Tetap bisa disimpan.`;
   } else w.textContent = '';
 }
 
 async function saveSlot() {
   const f = formSlot();
-  if (!f.murid_id) { showToast('⚠ Pilih murid dulu'); return; }
+  if (f.trial) {
+    if (!f.nama)    { showToast('⚠ Isi nama trial dulu'); return; }
+    if (!f.tanggal) { showToast('⚠ Isi tanggal trial dulu'); return; }
+  } else if (!f.murid_id) { showToast('⚠ Pilih murid dulu'); return; }
   if (!f.mulai || !f.selesai || toMin(f.selesai) <= toMin(f.mulai)) { showToast('⚠ Jam selesai harus setelah jam mulai'); return; }
   const btn = document.getElementById('m-save');
   btn.disabled = true; btn.textContent = 'Menyimpan...';
@@ -533,6 +581,11 @@ async function saveSlot() {
       return list;
     });
     hariAktif = f.hari;
+    if (f.trial) { // pindah ke minggu tanggal trial supaya langsung kelihatan
+      const [y,mo,d] = f.tanggal.split('-').map(Number);
+      const t = new Date(y, mo-1, d); t.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+      weekOffset = Math.round((t - mondayOf(0)) / (7*86400000));
+    }
     closeModal(); render();
     showToast('✓ Jadwal disimpan');
   } catch(e) { showToast('⚠ Gagal simpan: ' + e.message); }
@@ -541,8 +594,10 @@ async function saveSlot() {
 
 async function deleteSlot(id) {
   const s = jadwal.find(j => j.id === id);
-  const m = s && muridOf(s.murid_id);
-  if (!confirm(`Hapus jadwal ${m ? m.nama : ''} ${s ? s.hari+' '+fmtTime(s.mulai) : ''}?\n(Catatan izin & utang tetap tersimpan.)`)) return;
+  if (!s) return;
+  const when = s.trial ? fmtDate(s.tanggal) : s.hari;
+  const note = s.trial ? '' : '\n(Catatan izin & utang tetap tersimpan.)';
+  if (!confirm(`Hapus jadwal ${slotName(s)} ${when} ${fmtTime(s.mulai)}?${note}`)) return;
   try {
     await mutate('jadwal', list => list.filter(j => j.id !== id));
     render(); showToast('Jadwal dihapus');
