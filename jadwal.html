@@ -96,6 +96,10 @@
   .tag.piutang { background:var(--success-bg); color:var(--success); }
   .tag.trial { background:var(--blue-bg); color:var(--blue); }
   .tag.group { background:#efe3ff; color:var(--accent-dark); }
+  .tag.libur { background:#e9e9ee; color:#5c5c6e; }
+  .tag.once { background:#fff0d6; color:#8a5a00; }
+  .slot.is-libur { background:#f6f6f9; }
+  .slot.is-libur .slot-murid, .slot.is-libur .mname { color:#9a9aab; }
   .warn { color:var(--red); font-weight:500; }
 
   /* Utang/Piutang view */
@@ -217,6 +221,7 @@
       <select id="m-jenis" onchange="toggleJenis();checkConflict()">
         <option value="murid">🎹 Murid terdaftar (1 murid, rutin)</option>
         <option value="group">👥 Tots in Tune group (2+ murid, rutin)</option>
+        <option value="once">📌 Murid terdaftar — sekali saja (tanggal tertentu)</option>
         <option value="trial">⭐ Trial / nama manual (sekali, tanggal tertentu)</option>
       </select>
     </div>
@@ -243,6 +248,26 @@
     <div style="display:flex;gap:8px">
       <button class="btn primary" id="m-save" onclick="saveSlot()">Simpan</button>
       <button class="btn" onclick="closeModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal atur bulan -->
+<div class="modal" id="bulan-modal" onclick="if(event.target===this)closeBulan()">
+  <div class="modal-box">
+    <h3>Atur jadwal bulan ini</h3>
+    <div id="b-info" style="font-size:13px;margin-bottom:10px"></div>
+    <div class="week-nav" style="margin-bottom:10px">
+      <button class="btn sm" onclick="bulanShift(-1)">‹</button>
+      <div class="week-label" id="b-month"></div>
+      <button class="btn sm" onclick="bulanShift(1)">›</button>
+    </div>
+    <div class="c-desc" style="margin-top:0">Centang tanggal yang <b>ada les</b>. Yang tidak dicentang jadi <b>LIBUR</b> (tidak dihitung utang). Jadwal tetap tidak berubah.</div>
+    <div class="check-list" id="b-list" style="max-height:none"></div>
+    <div class="sel-count" id="b-count"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn primary" id="b-save" onclick="saveBulan()">Simpan</button>
+      <button class="btn" onclick="closeBulan()">Batal</button>
     </div>
   </div>
 </div>
@@ -291,6 +316,8 @@ let guruList = [...DEFAULT_GURU];
 let jadwal   = [];
 // Catatan: {id, type:'izin'|'ganti'|'tabung', murid_id, tanggal, guru, slot_id?}
 let absen    = [];
+// Libur per tanggal untuk jadwal rutin (tidak mengubah jadwal tetap): {id, slot_id, tanggal}
+let libur    = [];
 let weekOffset = 0;
 let hariAktif  = HARI[(new Date().getDay() + 6) % 7];
 let openHist   = {};
@@ -315,7 +342,7 @@ async function mutate(key, fn) {
   const s = await apiGet({ action:'get_settings' });
   const next = fn(parseList(s, key));
   await apiPost({ action:'save_setting', key, value: JSON.stringify(next) });
-  if (key === 'jadwal') jadwal = next; else absen = next;
+  if (key === 'jadwal') jadwal = next; else if (key === 'libur') libur = next; else absen = next;
 }
 
 // ════ Helpers ════
@@ -337,7 +364,9 @@ function mondayOf(offset) {
 }
 function dateOfHari(hari) { const d = mondayOf(weekOffset); d.setDate(d.getDate() + HARI.indexOf(hari)); return d; }
 function hariOfIso(isoStr) { const [y,m,d] = isoStr.split('-').map(Number); return HARI[(new Date(y, m-1, d).getDay() + 6) % 7]; }
-function slotsOn(hari, tanggal) { return jadwal.filter(j => j.trial ? j.tanggal === tanggal : j.hari === hari); }
+function isDated(s) { return !!(s.trial || s.once); }  // jadwal sekali (punya tanggal)
+function slotsOn(hari, tanggal) { return jadwal.filter(j => isDated(j) ? j.tanggal === tanggal : j.hari === hari); }
+function isLibur(slotId, tanggal) { return libur.find(l => l.slot_id === slotId && l.tanggal === tanggal); }
 function slotMembers(s) { return s.group ? (s.murid_ids || []) : (s.trial ? [] : [s.murid_id]); }
 function slotName(s) {
   if (s.trial) return s.nama || 'Trial';
@@ -382,7 +411,7 @@ function renderDayTabs() {
   const todayIso = iso(new Date());
   document.getElementById('day-tabs').innerHTML = HARI.map(h => {
     const d = dateOfHari(h);
-    const n = slotsOn(h, iso(d)).length;
+    const n = slotsOn(h, iso(d)).filter(s => !isLibur(s.id, iso(d))).length;
     return `<button class="day-btn${h===hariAktif?' active':''}${iso(d)===todayIso?' today':''}" onclick="hariAktif='${h}';render()">
       <span class="dname">${h}</span><span class="cnt">${d.getDate()} ${BULAN[d.getMonth()]} · ${n ? n+' sesi' : '–'}</span></button>`;
   }).join('');
@@ -415,6 +444,18 @@ function renderSlot(s, gs, tanggal) {
   const editDel = `<button class="btn sm" onclick="openModal('${s.id}')">Edit</button>
                    <button class="btn sm danger" onclick="deleteSlot('${s.id}')">Hapus</button>`;
   const bentrokTag = bentrok ? '<span class="warn">⚠ jam bentrok</span>' : '';
+  const aturBtn = isDated(s) ? '' : `<button class="btn sm" onclick="openBulan('${s.id}')">📅 Atur bulan</button>`;
+
+  // Jadwal rutin yang diliburkan di tanggal ini
+  const lib = isDated(s) ? null : isLibur(s.id, tanggal);
+  if (lib) {
+    const label = s.group ? `👥 ${esc(slotName(s))}` : esc(slotName(s) || 'Murid sudah dihapus');
+    return `<div class="slot is-libur">${time}
+      <div class="slot-info"><div class="slot-murid">${label}</div>
+        <div class="slot-meta"><span class="tag libur">LIBUR</span><span>tidak ada les tanggal ini</span></div></div>
+      <div class="slot-actions"><button class="btn sm" onclick="toggleLibur('${s.id}','${tanggal}',false)">↺ Ada les</button>${aturBtn}</div></div>`;
+  }
+  const liburBtn = isDated(s) ? '' : `<button class="btn sm" onclick="toggleLibur('${s.id}','${tanggal}',true)">Libur</button>`;
 
   if (s.trial) {
     return `<div class="slot${bentrok?' conflict':''}">${time}
@@ -441,7 +482,7 @@ function renderSlot(s, gs, tanggal) {
           }).join('')}
         </div>
       </div>
-      <div class="slot-actions">${editDel}</div></div>`;
+      <div class="slot-actions">${liburBtn}${aturBtn}${editDel}</div></div>`;
   }
 
   const m = muridOf(s.murid_id);
@@ -450,9 +491,9 @@ function renderSlot(s, gs, tanggal) {
   return `<div class="slot${iz?' is-izin':bentrok?' conflict':''}">${time}
     <div class="slot-info">
       <div class="slot-murid">${m ? esc(m.nama) : '<span class="warn">Murid sudah dihapus</span>'}</div>
-      <div class="slot-meta"><span>${tipe}</span>${iz ? '<span class="tag izin">IZIN</span>' : ''}${m ? saldoTag(m.id) : ''}${iz ? '' : bentrokTag}</div>
+      <div class="slot-meta">${s.once ? '<span class="tag once">SEKALI</span>' : ''}<span>${tipe}</span>${iz ? '<span class="tag izin">IZIN</span>' : ''}${m ? saldoTag(m.id) : ''}${iz ? '' : bentrokTag}</div>
     </div>
-    <div class="slot-actions">${m ? izinBtn(s.id, s.murid_id, tanggal) : ''}${editDel}</div></div>`;
+    <div class="slot-actions">${m ? izinBtn(s.id, s.murid_id, tanggal) : ''}${iz ? '' : liburBtn}${aturBtn}${editDel}</div></div>`;
 }
 
 function render() {
@@ -499,6 +540,74 @@ async function batalIzin(id) {
     await mutate('absen', list => list.filter(a => a.id !== id));
     render(); showToast('Izin dibatalkan');
   } catch(e) { showToast('⚠ Gagal: ' + e.message); }
+}
+
+// ════ Libur per tanggal ════
+async function toggleLibur(slotId, tanggal, on) {
+  const s = jadwal.find(j => j.id === slotId);
+  if (on && !confirm(`Liburkan ${s ? slotName(s) : ''} tanggal ${fmtDate(tanggal)}?\nTidak dihitung utang. Jadwal minggu lain tetap.`)) return;
+  try {
+    await mutate('libur', list => {
+      list = list.filter(l => !(l.slot_id === slotId && l.tanggal === tanggal));
+      if (on) list.push({ id: String(Date.now()), slot_id: slotId, tanggal });
+      return list;
+    });
+    render(); showToast(on ? 'Ditandai libur' : '✓ Les aktif lagi');
+  } catch(e) { showToast('⚠ Gagal: ' + e.message); }
+}
+
+// ════ Atur bulan ════
+let bulanSlot = null, bulanY = 0, bulanM = 0, bulanSel = new Set();
+function datesInMonth(hari, y, m) {
+  const out = [], d = new Date(y, m, 1);
+  while (d.getMonth() === m) { if (HARI[(d.getDay() + 6) % 7] === hari) out.push(iso(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+const BULAN_FULL = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function openBulan(slotId) {
+  bulanSlot = jadwal.find(j => j.id === slotId); if (!bulanSlot) return;
+  const d = dateOfHari(hariAktif);
+  bulanY = d.getFullYear(); bulanM = d.getMonth();
+  document.getElementById('b-info').innerHTML =
+    `<b>${esc(slotName(bulanSlot) || '—')}</b> · ${bulanSlot.hari} ${fmtTime(bulanSlot.mulai)}–${fmtTime(bulanSlot.selesai)} · ${esc(bulanSlot.guru)}`;
+  loadBulanSel(); renderBulan();
+  document.getElementById('bulan-modal').classList.add('open');
+}
+function loadBulanSel() {
+  bulanSel = new Set(datesInMonth(bulanSlot.hari, bulanY, bulanM).filter(t => !isLibur(bulanSlot.id, t)));
+}
+function bulanShift(n) {
+  bulanM += n; if (bulanM < 0) { bulanM = 11; bulanY--; } if (bulanM > 11) { bulanM = 0; bulanY++; }
+  loadBulanSel(); renderBulan();
+}
+function renderBulan() {
+  const dates = datesInMonth(bulanSlot.hari, bulanY, bulanM);
+  document.getElementById('b-month').textContent = `${BULAN_FULL[bulanM]} ${bulanY}`;
+  document.getElementById('b-list').innerHTML = dates.map(t => `
+    <label class="check-item"><input type="checkbox" ${bulanSel.has(t)?'checked':''} onchange="this.checked?bulanSel.add('${t}'):bulanSel.delete('${t}');bulanCount()">
+      ${bulanSlot.hari}, ${fmtDate(t)}</label>`).join('');
+  bulanCount();
+}
+function bulanCount() {
+  const total = datesInMonth(bulanSlot.hari, bulanY, bulanM).length;
+  document.getElementById('b-count').textContent = `${bulanSel.size} dari ${total} sesi ada les`;
+}
+function closeBulan() { document.getElementById('bulan-modal').classList.remove('open'); }
+async function saveBulan() {
+  const dates = datesInMonth(bulanSlot.hari, bulanY, bulanM);
+  const off = dates.filter(t => !bulanSel.has(t));
+  const btn = document.getElementById('b-save');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    await mutate('libur', list => {
+      list = list.filter(l => !(l.slot_id === bulanSlot.id && dates.includes(l.tanggal)));
+      off.forEach((t, i) => list.push({ id: String(Date.now()) + i, slot_id: bulanSlot.id, tanggal: t }));
+      return list;
+    });
+    closeBulan(); render();
+    showToast(`✓ ${BULAN_FULL[bulanM]}: ${bulanSel.size}x les`);
+  } catch(e) { showToast('⚠ Gagal: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Simpan'; }
 }
 
 // ════ Render utang & piutang ════
@@ -628,14 +737,14 @@ function toggleGroup(id, on) { if (on) groupSel.add(id); else groupSel.delete(id
 
 function openModal(id) {
   const s = id ? jadwal.find(j => j.id === id) : null;
-  const jenis = s ? (s.trial ? 'trial' : s.group ? 'group' : 'murid') : 'murid';
+  const jenis = s ? (s.trial ? 'trial' : s.once ? 'once' : s.group ? 'group' : 'murid') : 'murid';
   document.getElementById('m-title').textContent = s ? 'Edit Jadwal' : 'Tambah Jadwal';
   document.getElementById('m-id').value = s ? s.id : '';
   document.getElementById('m-jenis').value = jenis;
   document.getElementById('m-jenis').disabled = !!s;
   document.getElementById('m-hari').innerHTML = HARI.map(h => `<option>${h}</option>`).join('');
   document.getElementById('m-hari').value = s ? s.hari : hariAktif;
-  document.getElementById('m-tanggal').value = s && s.trial ? s.tanggal : iso(dateOfHari(hariAktif));
+  document.getElementById('m-tanggal').value = s && isDated(s) ? s.tanggal : iso(dateOfHari(hariAktif));
   document.getElementById('m-mulai').value = s ? s.mulai : '15:00';
   document.getElementById('m-selesai').value = s ? s.selesai : '15:45';
   const fGuru = document.getElementById('filter-guru').value;
@@ -655,10 +764,11 @@ function closeModal() { document.getElementById('modal').classList.remove('open'
 
 function toggleJenis() {
   const j = document.getElementById('m-jenis').value;
-  document.getElementById('f-hari').style.display    = j === 'trial' ? 'none' : '';
-  document.getElementById('f-tanggal').style.display = j === 'trial' ? '' : 'none';
+  const dated = j === 'trial' || j === 'once';
+  document.getElementById('f-hari').style.display    = dated ? 'none' : '';
+  document.getElementById('f-tanggal').style.display = dated ? '' : 'none';
   document.getElementById('f-nama').style.display    = j === 'trial' ? '' : 'none';
-  document.getElementById('f-murid').style.display   = j === 'murid' ? '' : 'none';
+  document.getElementById('f-murid').style.display   = (j === 'murid' || j === 'once') ? '' : 'none';
   document.getElementById('f-group').style.display   = j === 'group' ? '' : 'none';
 }
 function autoSelesai() {
@@ -681,6 +791,10 @@ function formSlot() {
     const tanggal = document.getElementById('m-tanggal').value;
     return { ...base, trial: true, nama: document.getElementById('m-nama').value.trim(), tanggal, hari: tanggal ? hariOfIso(tanggal) : '' };
   }
+  if (jenis === 'once') {
+    const tanggal = document.getElementById('m-tanggal').value;
+    return { ...base, once: true, murid_id: document.getElementById('m-murid').value, tanggal, hari: tanggal ? hariOfIso(tanggal) : '' };
+  }
   const hari = document.getElementById('m-hari').value;
   if (jenis === 'group') return { ...base, hari, group: true, murid_ids: [...groupSel] };
   return { ...base, hari, murid_id: document.getElementById('m-murid').value };
@@ -690,10 +804,11 @@ function checkConflict() {
   const f = formSlot();
   const w = document.getElementById('m-warning');
   if (!f.mulai || !f.selesai || !f.hari) { w.textContent = ''; return; }
-  const pool = f.trial ? slotsOn(f.hari, f.tanggal) : jadwal.filter(j => j.hari === f.hari);
+  const pool = isDated(f) ? slotsOn(f.hari, f.tanggal).filter(j => isDated(j) || !isLibur(j.id, f.tanggal))
+                          : jadwal.filter(j => j.hari === f.hari);
   const clash = pool.find(j => j.id !== f.id && j.guru === f.guru && overlaps(j, f));
   if (clash) {
-    const when = clash.trial ? ` pada ${fmtDate(clash.tanggal)}` : '';
+    const when = isDated(clash) ? ` pada ${fmtDate(clash.tanggal)}` : '';
     w.textContent = `⚠ Bentrok dengan ${slotName(clash) || 'murid lain'}${when} (${fmtTime(clash.mulai)}–${fmtTime(clash.selesai)}). Tetap bisa disimpan.`;
   } else w.textContent = '';
 }
@@ -706,6 +821,7 @@ async function saveSlot() {
   } else if (f.group) {
     if (f.murid_ids.length < 2) { showToast('⚠ Pilih minimal 2 murid untuk group'); return; }
   } else if (!f.murid_id) { showToast('⚠ Pilih murid dulu'); return; }
+  if (f.once && !f.tanggal) { showToast('⚠ Isi tanggal dulu'); return; }
   if (!f.mulai || !f.selesai || toMin(f.selesai) <= toMin(f.mulai)) { showToast('⚠ Jam selesai harus setelah jam mulai'); return; }
   const btn = document.getElementById('m-save');
   btn.disabled = true; btn.textContent = 'Menyimpan...';
@@ -716,7 +832,7 @@ async function saveSlot() {
       return list;
     });
     hariAktif = f.hari;
-    if (f.trial) {
+    if (isDated(f)) {
       const [y,mo,d] = f.tanggal.split('-').map(Number);
       const t = new Date(y, mo-1, d); t.setDate(t.getDate() - ((t.getDay() + 6) % 7));
       weekOffset = Math.round((t - mondayOf(0)) / (7*86400000));
@@ -730,7 +846,7 @@ async function saveSlot() {
 async function deleteSlot(id) {
   const s = jadwal.find(j => j.id === id);
   if (!s) return;
-  const when = s.trial ? fmtDate(s.tanggal) : s.hari;
+  const when = isDated(s) ? fmtDate(s.tanggal) : s.hari;
   const note = s.trial ? '' : '\n(Catatan utang & piutang tetap tersimpan.)';
   if (!confirm(`Hapus jadwal ${slotName(s)} ${when} ${fmtTime(s.mulai)}?${note}`)) return;
   try {
@@ -750,6 +866,7 @@ async function init() {
     }
     jadwal = parseList(settings, 'jadwal');
     absen  = parseList(settings, 'absen');
+    libur  = parseList(settings, 'libur');
   } catch(e) {
     showToast('⚠ Gagal memuat: ' + e.message);
   }
