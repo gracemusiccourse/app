@@ -151,6 +151,38 @@
            padding:10px 20px; border-radius:100px; font-size:13px; font-weight:500; pointer-events:none; transition:transform .3s, opacity .25s; opacity:0; z-index:999; white-space:nowrap; }
   #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
 
+  /* Mode & table views */
+  main.wide { max-width:1240px; }
+  .mode-bar { display:flex; gap:4px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:4px; margin-bottom:1rem; width:fit-content; }
+  .mode-btn { padding:7px 14px; border:none; border-radius:7px; background:none; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; }
+  .mode-btn.active { background:var(--accent); color:#fff; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:.8rem; font-size:12px; color:var(--muted); }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .legend i { width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .tbl-wrap { overflow-x:auto; background:#fff; border:1px solid var(--border); border-radius:12px; }
+  table.sched { border-collapse:collapse; width:100%; min-width:760px; table-layout:fixed; }
+  table.sched th, table.sched td { border:1px solid var(--cream); vertical-align:top; padding:6px; }
+  table.sched th { background:var(--accent-light); font-size:12px; font-weight:600; color:var(--ink); padding:8px 4px; cursor:pointer; }
+  table.sched th small { display:block; font-weight:400; color:var(--muted); font-size:11px; }
+  table.sched th.today { background:#e9d6fb; }
+  table.sched td.time { width:62px; font-size:12px; font-weight:600; color:var(--accent-dark); text-align:center; background:var(--paper); }
+  table.sched th.time-h { width:62px; cursor:default; }
+  table.sched td.today { background:#fcf8ff; }
+  .chip-s { display:block; border-left:3px solid var(--accent); background:var(--paper); border-radius:5px; padding:3px 6px; margin-bottom:4px; font-size:11.5px; line-height:1.35; cursor:pointer; overflow:hidden; text-overflow:ellipsis; }
+  .chip-s:hover { background:var(--accent-light); }
+  .chip-s .g { display:block; font-size:10.5px; color:var(--muted); }
+  .chip-s.libur { opacity:.55; text-decoration:line-through; }
+  .chip-s.izin { background:var(--warn-bg); }
+  .chip-s.trial { background:var(--blue-bg); }
+  table.month td { height:110px; cursor:pointer; }
+  table.month td:hover { background:#fbf7ff; }
+  table.month td.out { background:#fafafc; }
+  table.month td.out .dnum { color:#c5c0d0; }
+  .dnum { font-size:12px; font-weight:600; margin-bottom:4px; display:flex; justify-content:space-between; }
+  .dnum .n { font-weight:400; color:var(--muted); font-size:10.5px; }
+  td.today .dnum span:first-child { background:var(--accent); color:#fff; border-radius:100px; padding:0 6px; }
+  .more { font-size:10.5px; color:var(--accent-dark); font-weight:500; }
+
   @media (max-width:520px) {
     .slot { flex-wrap:wrap; }
     .slot-actions { width:100%; justify-content:flex-start; }
@@ -177,11 +209,12 @@
 <!-- ══ VIEW: JADWAL ══ -->
 <div id="view-jadwal">
   <div class="day-bar"><div class="day-bar-in" id="day-tabs"></div></div>
-  <main>
+  <main id="jadwal-main">
+    <div class="mode-bar" id="mode-bar"></div>
     <div class="week-nav">
-      <button class="btn sm" onclick="weekOffset--;render()">‹ Minggu lalu</button>
+      <button class="btn sm" id="nav-prev" onclick="navShift(-1)">‹ Minggu lalu</button>
       <div class="week-label" id="week-label"></div>
-      <button class="btn sm" onclick="weekOffset++;render()">Minggu depan ›</button>
+      <button class="btn sm" id="nav-next" onclick="navShift(1)">Minggu depan ›</button>
     </div>
     <div class="toolbar">
       <select id="filter-guru" onchange="render()"></select>
@@ -496,8 +529,124 @@ function renderSlot(s, gs, tanggal) {
     <div class="slot-actions">${m ? izinBtn(s.id, s.murid_id, tanggal) : ''}${iz ? '' : liburBtn}${aturBtn}${editDel}</div></div>`;
 }
 
+// ════ Mode tampilan: harian / mingguan / bulanan ════
+let viewMode = 'harian';
+let monthY = new Date().getFullYear(), monthM = new Date().getMonth();
+const GURU_COLORS = ['#8540b8','#c94fa0','#1a7a4a','#1a5fa0','#b35a00','#0e8a8a','#a3324a','#5b5bd6'];
+function guruColor(g) { const i = guruList.indexOf(g); return GURU_COLORS[(i < 0 ? guruList.length : i) % GURU_COLORS.length]; }
+
+function renderModeBar() {
+  const modes = [['harian','Harian'],['mingguan','Mingguan'],['bulanan','Bulanan']];
+  document.getElementById('mode-bar').innerHTML = modes.map(([k,l]) =>
+    `<button class="mode-btn${viewMode===k?' active':''}" onclick="viewMode='${k}';render()">${l}</button>`).join('');
+  const isMonth = viewMode === 'bulanan';
+  document.getElementById('nav-prev').textContent = isMonth ? '‹ Bulan lalu' : '‹ Minggu lalu';
+  document.getElementById('nav-next').textContent = isMonth ? 'Bulan depan ›' : 'Minggu depan ›';
+  document.querySelector('.day-bar').style.display = viewMode === 'harian' ? '' : 'none';
+  document.getElementById('jadwal-main').classList.toggle('wide', viewMode !== 'harian');
+}
+function navShift(n) {
+  if (viewMode === 'bulanan') {
+    monthM += n; if (monthM < 0) { monthM = 11; monthY--; } if (monthM > 11) { monthM = 0; monthY++; }
+  } else weekOffset += n;
+  render();
+}
+function goDay(isoStr) {
+  const [y,m,d] = isoStr.split('-').map(Number);
+  const t = new Date(y, m-1, d);
+  hariAktif = HARI[(t.getDay() + 6) % 7];
+  t.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+  weekOffset = Math.round((t - mondayOf(0)) / (7*86400000));
+  viewMode = 'harian'; render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Semua sesi pada satu tanggal, dengan status libur / izin
+function sessionsOn(d, fGuru) {
+  const t = iso(d), h = HARI[(d.getDay() + 6) % 7];
+  return slotsOn(h, t).filter(s => !fGuru || s.guru === fGuru).map(s => {
+    const members = slotMembers(s);
+    const izinIds = members.filter(id => izinRecord(s.id, t, id));
+    return { s, libur: !isDated(s) && !!isLibur(s.id, t), izinAll: members.length > 0 && izinIds.length === members.length, izinSome: izinIds.length };
+  }).sort((a,b) => toMin(a.s.mulai) - toMin(b.s.mulai));
+}
+function chipHtml(it, opt) {
+  const s = it.s;
+  let name = s.trial ? (s.nama || 'Trial') : slotName(s) || '—';
+  if (s.group) name = '👥 ' + name;
+  if (s.trial) name = '⭐ ' + name;
+  const st = it.libur ? 'libur' : it.izinAll ? 'izin' : s.trial ? 'trial' : '';
+  const note = it.libur ? ' (libur)' : it.izinAll ? ' (izin)' : it.izinSome ? ` (${it.izinSome} izin)` : '';
+  const time = opt.time ? `${fmtTime(s.mulai)} ` : '';
+  const title = `${fmtTime(s.mulai)}–${fmtTime(s.selesai)} · ${name} · ${s.guru}${note}`;
+  return `<span class="chip-s ${st}" style="border-left-color:${guruColor(s.guru)}" title="${esc(title)}">${time}${esc(name)}${esc(note)}${opt.guru ? `<span class="g">${esc(s.guru)}</span>` : ''}</span>`;
+}
+function legendHtml(fGuru) {
+  if (fGuru) return '';
+  const used = [...new Set(jadwal.map(s => s.guru))];
+  const order = guruList.filter(g => used.includes(g)).concat(used.filter(g => !guruList.includes(g)));
+  if (!order.length) return '';
+  return `<div class="legend">${order.map(g => `<span><i style="background:${guruColor(g)}"></i>${esc(g)}</span>`).join('')}
+    <span>· <s>coret</s> = libur · oranye = izin</span></div>`;
+}
+
+function renderWeekTable() {
+  renderWeekLabel();
+  const fGuru = document.getElementById('filter-guru').value;
+  const mon = mondayOf(weekOffset);
+  const days = HARI.map((h,i) => { const d = new Date(mon); d.setDate(d.getDate() + i); return d; });
+  const todayIso = iso(new Date());
+  const perDay = days.map(d => sessionsOn(d, fGuru));
+  const times = [...new Set(perDay.flat().map(it => it.s.mulai))].sort((a,b) => toMin(a) - toMin(b));
+  const el = document.getElementById('list');
+  if (!times.length) {
+    el.innerHTML = legendHtml(fGuru) + `<div class="empty"><div class="empty-icon">🗓️</div>Belum ada jadwal minggu ini${fGuru ? ' untuk '+esc(fGuru) : ''}.</div>`;
+    return;
+  }
+  const head = `<tr><th class="time-h">Jam</th>${days.map((d,i) =>
+    `<th class="${iso(d)===todayIso?'today':''}" onclick="goDay('${iso(d)}')" title="Lihat detail hari ini">${HARI[i]}<small>${d.getDate()} ${BULAN[d.getMonth()]} · ${perDay[i].filter(x=>!x.libur).length} sesi</small></th>`).join('')}</tr>`;
+  const rows = times.map(t => `<tr><td class="time">${fmtTime(t)}</td>${days.map((d,i) => {
+    const items = perDay[i].filter(it => it.s.mulai === t);
+    return `<td class="${iso(d)===todayIso?'today':''}" onclick="goDay('${iso(d)}')">${items.map(it => chipHtml(it, { guru: !fGuru })).join('')}</td>`;
+  }).join('')}</tr>`).join('');
+  el.innerHTML = legendHtml(fGuru) + `<div class="tbl-wrap"><table class="sched">${head}${rows}</table></div>`;
+}
+
+function renderMonthTable() {
+  document.getElementById('week-label').innerHTML = `${BULAN_FULL[monthM]} ${monthY}<small>Klik tanggal untuk lihat detail</small>`;
+  const fGuru = document.getElementById('filter-guru').value;
+  const first = new Date(monthY, monthM, 1);
+  const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const last = new Date(monthY, monthM + 1, 0);
+  const end = new Date(last); end.setDate(last.getDate() + (6 - ((last.getDay() + 6) % 7)));
+  const todayIso = iso(new Date());
+  const MAX = fGuru ? 6 : 4;
+  let rows = '', d = new Date(start), total = 0;
+  while (d <= end) {
+    rows += '<tr>';
+    for (let i = 0; i < 7; i++) {
+      const out = d.getMonth() !== monthM;
+      const items = sessionsOn(d, fGuru);
+      const active = items.filter(x => !x.libur).length;
+      if (!out) total += active;
+      const shown = items.slice(0, MAX).map(it => chipHtml(it, { time: true })).join('');
+      const more = items.length > MAX ? `<div class="more">+${items.length - MAX} lagi</div>` : '';
+      rows += `<td class="${out?'out':''}${iso(d)===todayIso?' today':''}" onclick="goDay('${iso(d)}')">
+        <div class="dnum"><span>${d.getDate()}</span>${active ? `<span class="n">${active} sesi</span>` : ''}</div>${shown}${more}</td>`;
+      d.setDate(d.getDate() + 1);
+    }
+    rows += '</tr>';
+  }
+  document.getElementById('list').innerHTML = legendHtml(fGuru) +
+    `<div style="font-size:12.5px;color:var(--muted);margin-bottom:.6rem">Total ${total} sesi di ${BULAN_FULL[monthM]}${fGuru ? ' · '+esc(fGuru) : ''}</div>` +
+    `<div class="tbl-wrap"><table class="sched month"><tr>${HARI.map(h => `<th style="cursor:default">${h}</th>`).join('')}</tr>${rows}</table></div>`;
+}
+
 function render() {
-  renderDayTabs(); renderWeekLabel(); updateUtangBadge();
+  updateUtangBadge(); renderModeBar();
+  if (viewMode === 'mingguan') return renderWeekTable();
+  if (viewMode === 'bulanan')  return renderMonthTable();
+  renderDayTabs(); renderWeekLabel();
   const el = document.getElementById('list');
   const fGuru = document.getElementById('filter-guru').value;
   const tanggal = iso(dateOfHari(hariAktif));

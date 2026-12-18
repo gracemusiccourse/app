@@ -203,6 +203,33 @@
   .income-total-label { font-size: 12px; color: rgba(255,255,255,.8); font-weight: 500; }
   .income-total-val { font-size: 19px; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
 
+  /* ── Rekap Bulanan ── */
+  main.wide { max-width: 1180px; }
+  .rekap-title { font-size: 14px; font-weight: 600; color: var(--accent-dark); margin-bottom: .75rem; }
+  .rk-wrap { overflow-x: auto; }
+  table.rk { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 820px; }
+  table.rk th { background: #2a0f4a; color: #f3e8ff; font-weight: 600; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 8px 6px; text-align: left; white-space: nowrap; }
+  table.rk th.num, table.rk td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.rk td { padding: 7px 6px; border-bottom: 1px solid var(--cream); vertical-align: middle; }
+  table.rk tbody tr { cursor: pointer; }
+  table.rk tbody tr:hover { background: var(--accent-light); }
+  table.rk tr.empty-row td { color: #b9a6d2; }
+  table.rk tr.off-row td { color: #9a9aab; background: #f7f7fa; }
+  table.rk tfoot td { font-weight: 600; background: var(--paper); border-top: 2px solid var(--border); }
+  .jn { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; }
+  .jn.full { background: var(--success-bg); color: var(--success); }
+  .jn.half { background: #fff4e5; color: #b35a00; }
+  .jn.off  { background: #e9e9ee; color: #5c5c6e; }
+  .jn.none { background: transparent; color: #b9a6d2; font-weight: 400; }
+  .guru-pill { display: inline-block; padding: 1px 8px; border-radius: 100px; background: var(--accent-light); color: var(--accent-dark); font-size: 11px; white-space: nowrap; }
+  .rk-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rk-sum div { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .rk-sum b { display: block; font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .rk-sum span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .rk-overlay { display: none; position: fixed; inset: 0; background: rgba(20,5,40,.55); z-index: 100; align-items: center; justify-content: center; padding: 1.25rem; }
+  .rk-overlay.open { display: flex; }
+  @media (max-width: 620px) { .rk-sum { grid-template-columns: 1fr 1fr; } }
+
   /* ── Pagination ── */
   .page-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--paper); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ink); display: flex; align-items: center; justify-content: center; transition: background .15s; }
   .page-btn:hover { background: var(--cream); }
@@ -254,6 +281,7 @@
 
 <div class="tab-bar">
   <button class="tab-btn active" onclick="showPage('invoice')">💰 Invoice</button>
+  <button class="tab-btn" onclick="showPage('rekap')">📊 Rekap Bulanan</button>
   <button class="tab-btn" onclick="showPage('bayar')">✅ Status Bayar</button>
   <button class="tab-btn" onclick="showPage('murid')">👥 Data Murid</button>
   <button class="tab-btn" onclick="showPage('template')">📝 Template Pesan</button>
@@ -328,6 +356,10 @@
       </div>
       <div id="extra-fees"></div>
       <button class="btn-sm" style="margin-top:10px" onclick="addExtraFee()">+ Tambah biaya lain</button>
+      <div class="field" style="margin-top:14px">
+        <label>Catatan untuk rekap (opsional, tidak masuk pesan WA)</label>
+        <input type="text" id="inv-catatan" placeholder="cth. les 3x, 1x jadi piutang">
+      </div>
       <div class="total-row">
         <span class="total-label">Total</span>
         <span class="total-amount" id="total-display">Rp 0</span>
@@ -351,6 +383,43 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
         Kirim WA
       </button>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-top:10px" onclick="saveInvoiceToRekap(false)">💾 Simpan ke Rekap Bulanan saja</button>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">Salin Pesan / Kirim WA juga otomatis menyimpan ke Rekap Bulanan.</p>
+  </div>
+
+  <!-- ══ PAGE: REKAP BULANAN ══ -->
+  <div class="page" id="page-rekap">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-header-left">
+          <div class="section-icon">📊</div>
+          <div class="section-title">Rekap Bulanan</div>
+        </div>
+      </div>
+      <div class="bayar-month-bar">
+        <select id="rekap-bulan" onchange="loadRekap()">
+          <option>Januari</option><option>Februari</option><option>Maret</option>
+          <option>April</option><option>Mei</option><option>Juni</option>
+          <option>Juli</option><option>Agustus</option><option>September</option>
+          <option>Oktober</option><option>November</option><option>Desember</option>
+        </select>
+        <select id="rekap-tahun" onchange="loadRekap()"></select>
+        <select id="rekap-guru" onchange="renderRekap()"><option value="">Semua guru</option></select>
+      </div>
+      <div class="tmpl-hint" style="margin-bottom:1rem">
+        Terisi otomatis dari invoice yang dikirim. Klik baris untuk mengubah atau mengisi manual (Full / Half / Off).
+        Centang <b>Lunas</b> tersambung dengan tab Status Bayar.
+      </div>
+      <div id="rekap-summary"></div>
+    </div>
+    <div class="section" style="padding:1rem">
+      <div class="rekap-title">🎹 Piano</div>
+      <div id="rekap-piano"></div>
+    </div>
+    <div class="section" style="padding:1rem">
+      <div class="rekap-title">🎵 Tots in Tune (Baby)</div>
+      <div id="rekap-tots"></div>
     </div>
   </div>
 
@@ -536,6 +605,37 @@
     <div style="display:flex;gap:8px;margin-top:16px">
       <button class="btn-sm primary" onclick="saveEdit()">Simpan</button>
       <button class="btn-sm" onclick="closeEdit()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rekap Edit Modal -->
+<div id="rekap-overlay" class="rk-overlay" onclick="if(event.target===this)closeRekapEdit()">
+  <div class="edit-modal">
+    <h3 id="rk-title">Rekap</h3>
+    <input type="hidden" id="rk-id">
+    <div class="field" style="margin-bottom:12px">
+      <label>Les bulan ini</label>
+      <select id="rk-jenis" onchange="rkJenisChange()">
+        <option value="full">Full</option>
+        <option value="half">Half</option>
+        <option value="off">Off (tidak les / tidak ditagih)</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="field"><label>Biaya les (Rp)</label><input id="rk-lesson" type="number" min="0" oninput="rkTotal()"></div>
+      <div class="field"><label>Transport (Rp)</label><input id="rk-transport" type="number" min="0" oninput="rkTotal()"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div class="field"><label>Biaya lain (Rp)</label><input id="rk-lain" type="number" min="0" oninput="rkTotal()"></div>
+      <div class="field"><label>Ket. biaya lain</label><input id="rk-lain-ket" type="text" placeholder="cth. buku, lomba, denda"></div>
+    </div>
+    <div class="field" style="margin-bottom:12px"><label>Catatan</label><input id="rk-catatan" type="text" placeholder="cth. les 3x, 1x piutang"></div>
+    <div style="font-size:15px;font-weight:600;color:var(--accent-dark);margin-bottom:6px">Total: <span id="rk-total">Rp 0</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn-sm primary" id="rk-save" onclick="saveRekapEdit()">Simpan</button>
+      <button class="btn-sm" onclick="closeRekapEdit()">Batal</button>
+      <button class="btn-sm danger" id="rk-del" onclick="deleteRekapEntry()" style="margin-left:auto">Kosongkan</button>
     </div>
   </div>
 </div>
@@ -760,8 +860,9 @@ function initDateSelects() {
 
   document.getElementById('inv-bulan').value   = curMonth;
   document.getElementById('bayar-bulan').value = curMonth;
+  document.getElementById('rekap-bulan').value = curMonth;
 
-  ['inv-tahun', 'bayar-tahun'].forEach(id => {
+  ['inv-tahun', 'bayar-tahun', 'rekap-tahun'].forEach(id => {
     const sel = document.getElementById(id);
     for (let y = curYear - 1; y <= curYear + 1; y++) {
       const o = document.createElement('option');
@@ -777,8 +878,10 @@ function showPage(name) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  const idx = { invoice: 0, bayar: 1, murid: 2, template: 3 }[name];
+  const idx = { invoice: 0, rekap: 1, bayar: 2, murid: 3, template: 4 }[name];
   if (idx !== undefined) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  document.querySelector('main').classList.toggle('wide', name === 'rekap');
+  if (name === 'rekap')    loadRekap();
   if (name === 'murid')    renderStudentList();
   if (name === 'bayar')    loadBayarData();
   if (name === 'template') initTemplateEditor();
@@ -853,6 +956,7 @@ function onSelectMurid() {
   }
   pickLesson('full');
   extraFees = []; renderExtraFees();
+  document.getElementById('inv-catatan').value = '';
   updatePreview();
 }
 
@@ -930,6 +1034,195 @@ function copyMsg() {
   navigator.clipboard.writeText(buildMsg())
     .then(() => showToast('✓ Pesan berhasil disalin'))
     .catch(() => showToast('Gagal menyalin'));
+  saveInvoiceToRekap(true);
+}
+
+// ════ Rekap Bulanan ═══════════════════════════════════
+let rekapData = {};   // { studentId: {jenis, lesson, transport, lain, lain_ket, catatan, total} }
+let rekapBayar = {};
+
+function rekapKey(year, month) { return 'rekap_' + year + '_' + month; }
+
+// Simpan 1 entri: ambil versi terbaru dulu supaya data dari device lain tidak tertimpa
+async function putRekapEntry(year, month, id, entry) {
+  const s = await apiGet({ action: 'get_settings' });
+  let data = {};
+  try { data = JSON.parse(s[rekapKey(year, month)] || '{}') || {}; } catch(_) {}
+  if (entry) data[id] = entry; else delete data[id];
+  await apiPost({ action: 'save_setting', key: rekapKey(year, month), value: JSON.stringify(data) });
+  return data;
+}
+
+function invoiceEntry() {
+  const isHalf = document.getElementById('chk-half').checked;
+  const num = id => parseInt(document.getElementById(id).value) || 0;
+  const transport = document.getElementById('chk-transport').checked ? num('fee-transport') : 0;
+  const lainParts = [];
+  let lain = 0;
+  if (document.getElementById('chk-denda').checked) { lain += num('fee-denda'); lainParts.push('Denda'); }
+  if (document.getElementById('chk-buku').checked)  { lain += num('fee-buku');  lainParts.push('Buku'); }
+  getExtraFees().forEach(f => { lain += f.jumlah; lainParts.push(f.nama); });
+  const lesson = lessonAmount();
+  return {
+    jenis: isHalf ? 'half' : 'full', lesson, transport, lain,
+    lain_ket: lainParts.join(', '),
+    catatan: document.getElementById('inv-catatan').value.trim(),
+    total: lesson + transport + lain,
+  };
+}
+
+async function saveInvoiceToRekap(silent) {
+  const s = getSelected();
+  if (!s) { if (!silent) showToast('⚠ Pilih murid dulu'); return; }
+  const year  = document.getElementById('inv-tahun').value;
+  const month = document.getElementById('inv-bulan').value;
+  try {
+    const data = await putRekapEntry(year, month, s.id, invoiceEntry());
+    if (document.getElementById('rekap-bulan').value === month && document.getElementById('rekap-tahun').value === year) rekapData = data;
+    if (!silent) showToast(`✓ Tersimpan di rekap ${month} ${year}`);
+  } catch(e) { showToast('⚠ Gagal simpan rekap: ' + e.message); }
+}
+
+async function loadRekap() {
+  const month = document.getElementById('rekap-bulan').value;
+  const year  = document.getElementById('rekap-tahun').value;
+  ['rekap-piano','rekap-tots'].forEach(id => document.getElementById(id).innerHTML = '<div class="empty"><div class="spinner dark"></div></div>');
+  try {
+    const [s, bayar] = await Promise.all([ apiGet({ action: 'get_settings' }), apiGet({ action: 'get_bayar', year, month }) ]);
+    try { rekapData = JSON.parse(s[rekapKey(year, month)] || '{}') || {}; } catch(_) { rekapData = {}; }
+    rekapBayar = bayar || {};
+  } catch(e) { rekapData = {}; rekapBayar = {}; showToast('⚠ Gagal memuat rekap'); }
+  renderRekap();
+}
+
+function renderRekap() {
+  const gSel = document.getElementById('rekap-guru');
+  const cur = gSel.value;
+  gSel.innerHTML = '<option value="">Semua guru</option>' + guruList.map(g => `<option value="${g}">${g}</option>`).join('');
+  gSel.value = guruList.includes(cur) ? cur : '';
+  const fGuru = gSel.value;
+
+  const list = students.filter(s => !fGuru || s.guru === fGuru);
+  const piano = list.filter(s => (s.tipe_les || 'grace') !== 'tots').sort((a,b) => a.nama.localeCompare(b.nama));
+  const tots  = list.filter(s => s.tipe_les === 'tots').sort((a,b) => a.nama.localeCompare(b.nama));
+  const tp = rekapTable(piano), tt = rekapTable(tots);
+  document.getElementById('rekap-piano').innerHTML = tp.html;
+  document.getElementById('rekap-tots').innerHTML  = tt.html;
+
+  const all = [...piano, ...tots];
+  const filled = all.filter(s => rekapData[s.id] && rekapData[s.id].jenis !== 'off');
+  const total = tp.total + tt.total;
+  const lunas = filled.filter(s => rekapBayar[s.id]).reduce((a,s) => a + (rekapData[s.id].total || 0), 0);
+  const nFull = filled.filter(s => rekapData[s.id].jenis === 'full').length;
+  const nHalf = filled.filter(s => rekapData[s.id].jenis === 'half').length;
+  document.getElementById('rekap-summary').innerHTML = `<div class="rk-sum">
+    <div><span>Total tagihan</span><b>Rp ${fmtNum(total)}</b></div>
+    <div><span>Sudah lunas</span><b style="color:var(--success)">Rp ${fmtNum(lunas)}</b></div>
+    <div><span>Belum lunas</span><b style="color:var(--pink)">Rp ${fmtNum(total - lunas)}</b></div>
+    <div><span>Full / Half / Belum</span><b>${nFull} / ${nHalf} / ${all.filter(s => !rekapData[s.id]).length}</b></div>
+  </div>`;
+}
+
+function rekapTable(list) {
+  if (!list.length) return { html: '<div class="empty">Tidak ada murid.</div>', total: 0 };
+  let sumLes = 0, sumTr = 0, sumLain = 0, sumTot = 0;
+  const rows = list.map((s, i) => {
+    const e = rekapData[s.id];
+    const paid = !!rekapBayar[s.id];
+    const lunasCell = `<td style="text-align:center" onclick="event.stopPropagation()"><input type="checkbox" class="fee-check" ${paid?'checked':''} onchange="toggleRekapLunas('${s.id}',this.checked)"></td>`;
+    const guru = s.guru ? `<span class="guru-pill">${s.guru}</span>` : '<span style="color:#b9a6d2">—</span>';
+    if (!e) {
+      return `<tr class="empty-row" onclick="openRekapEdit('${s.id}')"><td>${i+1}</td><td><b style="color:var(--ink)">${s.nama}</b></td><td>${guru}</td>
+        <td class="num">${s.fee ? fmtNum(s.fee) : '—'}</td><td class="num">—</td><td><span class="jn none">belum ada invoice</span></td><td class="num">—</td><td class="num">—</td>${lunasCell}</tr>`;
+    }
+    const off = e.jenis === 'off';
+    if (!off) { sumLes += e.lesson || 0; sumTr += e.transport || 0; sumLain += e.lain || 0; sumTot += e.total || 0; }
+    const ket = [e.catatan].filter(Boolean).join(' · ');
+    return `<tr class="${off?'off-row':''}" onclick="openRekapEdit('${s.id}')">
+      <td>${i+1}</td><td><b>${s.nama}</b></td><td>${guru}</td>
+      <td class="num">${off ? '—' : fmtNum(e.lesson || 0)}</td>
+      <td class="num">${off || !e.transport ? '—' : fmtNum(e.transport)}</td>
+      <td><span class="jn ${e.jenis}">${e.jenis === 'full' ? 'Full' : e.jenis === 'half' ? 'Half' : 'Off'}</span>${ket ? ' <span style="color:var(--muted)">'+ket+'</span>' : ''}</td>
+      <td class="num">${off || !e.lain ? '—' : fmtNum(e.lain)}${e.lain_ket && !off && e.lain ? '<div style="font-size:10.5px;color:var(--muted)">'+e.lain_ket+'</div>' : ''}</td>
+      <td class="num"><b>${off ? '—' : fmtNum(e.total || 0)}</b></td>
+      ${lunasCell}</tr>`;
+  }).join('');
+  const html = `<div class="rk-wrap"><table class="rk">
+    <thead><tr><th>No</th><th>Nama</th><th>Guru</th><th class="num">Fee les</th><th class="num">Transport</th><th>Full/Half · Catatan</th><th class="num">Biaya lain</th><th class="num">Total</th><th style="text-align:center">Lunas</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="3">Total (${list.length} murid)</td><td class="num">${fmtNum(sumLes)}</td><td class="num">${fmtNum(sumTr)}</td><td></td><td class="num">${fmtNum(sumLain)}</td><td class="num">Rp ${fmtNum(sumTot)}</td><td></td></tr></tfoot>
+  </table></div>`;
+  return { html, total: sumTot };
+}
+
+async function toggleRekapLunas(id, checked) {
+  if (checked) rekapBayar[id] = true; else delete rekapBayar[id];
+  renderRekap();
+  const month = document.getElementById('rekap-bulan').value;
+  const year  = document.getElementById('rekap-tahun').value;
+  try {
+    const latest = await apiGet({ action: 'get_bayar', year, month }) || {};
+    if (checked) latest[id] = true; else delete latest[id];
+    await apiPost({ action: 'save_bayar', year, month, data: latest });
+    rekapBayar = latest;
+    // sinkron dengan tab Status Bayar kalau bulannya sama
+    if (document.getElementById('bayar-bulan').value === month && document.getElementById('bayar-tahun').value === year) { bayarCache = { ...latest }; renderBayar(); }
+  } catch(e) { showToast('⚠ Gagal simpan status lunas'); }
+}
+
+function openRekapEdit(id) {
+  const s = students.find(x => x.id === id); if (!s) return;
+  const e = rekapData[id];
+  document.getElementById('rk-id').value = id;
+  document.getElementById('rk-title').textContent = `${s.nama} — ${document.getElementById('rekap-bulan').value} ${document.getElementById('rekap-tahun').value}`;
+  document.getElementById('rk-jenis').value     = e ? e.jenis : 'full';
+  document.getElementById('rk-lesson').value    = e ? (e.lesson || 0) : (s.fee || 0);
+  document.getElementById('rk-transport').value = e ? (e.transport || 0) : (s.transport || 0);
+  document.getElementById('rk-lain').value      = e ? (e.lain || 0) : 0;
+  document.getElementById('rk-lain-ket').value  = e ? (e.lain_ket || '') : '';
+  document.getElementById('rk-catatan').value   = e ? (e.catatan || '') : '';
+  document.getElementById('rk-del').style.display = e ? '' : 'none';
+  rkTotal();
+  document.getElementById('rekap-overlay').classList.add('open');
+}
+function closeRekapEdit() { document.getElementById('rekap-overlay').classList.remove('open'); }
+function rkJenisChange() {
+  const s = students.find(x => x.id === document.getElementById('rk-id').value);
+  const j = document.getElementById('rk-jenis').value;
+  if (s && j === 'half') document.getElementById('rk-lesson').value = Math.round((s.fee || 0) / 2);
+  if (s && j === 'full') document.getElementById('rk-lesson').value = s.fee || 0;
+  rkTotal();
+}
+function rkTotal() {
+  const off = document.getElementById('rk-jenis').value === 'off';
+  const n = id => parseInt(document.getElementById(id).value) || 0;
+  document.getElementById('rk-total').textContent = off ? 'Rp 0 (off)' : 'Rp ' + fmtNum(n('rk-lesson') + n('rk-transport') + n('rk-lain'));
+}
+async function saveRekapEdit() {
+  const id = document.getElementById('rk-id').value;
+  const n = x => parseInt(document.getElementById(x).value) || 0;
+  const jenis = document.getElementById('rk-jenis').value;
+  const entry = {
+    jenis, lesson: n('rk-lesson'), transport: n('rk-transport'), lain: n('rk-lain'),
+    lain_ket: document.getElementById('rk-lain-ket').value.trim(),
+    catatan: document.getElementById('rk-catatan').value.trim(),
+  };
+  entry.total = jenis === 'off' ? 0 : entry.lesson + entry.transport + entry.lain;
+  const btn = document.getElementById('rk-save');
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+  try {
+    rekapData = await putRekapEntry(document.getElementById('rekap-tahun').value, document.getElementById('rekap-bulan').value, id, entry);
+    closeRekapEdit(); renderRekap(); showToast('✓ Rekap disimpan');
+  } catch(e) { showToast('⚠ Gagal: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Simpan'; }
+}
+async function deleteRekapEntry() {
+  if (!confirm('Kosongkan data rekap murid ini untuk bulan ini?')) return;
+  const id = document.getElementById('rk-id').value;
+  try {
+    rekapData = await putRekapEntry(document.getElementById('rekap-tahun').value, document.getElementById('rekap-bulan').value, id, null);
+    closeRekapEdit(); renderRekap(); showToast('Data rekap dikosongkan');
+  } catch(e) { showToast('⚠ Gagal: ' + e.message); }
 }
 
 function normalizeWA(raw) {
@@ -945,6 +1238,7 @@ function sendWA() {
   if (!s) { showToast('⚠ Pilih murid dulu'); return; }
   const wa = normalizeWA(s.wa);
   window.open(`https://wa.me/${wa}?text=${encodeURIComponent(buildMsg())}`, '_blank');
+  saveInvoiceToRekap(true);
 }
 
 // ════ Status Bayar ════════════════════════════════════
