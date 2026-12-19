@@ -100,7 +100,9 @@
   .fee-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-bottom: 1px solid var(--cream); border-radius: 8px; transition: background .15s; margin: 0 -12px; }
   .fee-row:last-child { border-bottom: none; }
   .fee-row.active { background: var(--accent-light); }
-  .fee-check { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+  .fee-check { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0;
+               -webkit-appearance: checkbox; appearance: auto; padding: 0; border: none; background: none; box-shadow: none; }
+  .lunas-check { width: 20px; height: 20px; accent-color: var(--success); }
   .fee-label { flex: 1; font-size: 14px; }
   .fee-amount { width: 145px; }
   .fee-amount input { text-align: right; font-variant-numeric: tabular-nums; padding: 7px 10px; }
@@ -215,6 +217,8 @@
   table.rk tbody tr:hover { background: var(--accent-light); }
   table.rk tr.empty-row td { color: #b9a6d2; }
   table.rk tr.off-row td { color: #9a9aab; background: #f7f7fa; }
+  table.rk tr.paid-row td { background: #f0faf4; }
+  table.rk tr.paid-row:hover td { background: #e3f4ea; }
   table.rk tfoot td { font-weight: 600; background: var(--paper); border-top: 2px solid var(--border); }
   .jn { display: inline-block; padding: 1px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; }
   .jn.full { background: var(--success-bg); color: var(--success); }
@@ -1129,16 +1133,19 @@ function rekapTable(list) {
   const rows = list.map((s, i) => {
     const e = rekapData[s.id];
     const paid = !!rekapBayar[s.id];
-    const lunasCell = `<td style="text-align:center" onclick="event.stopPropagation()"><input type="checkbox" class="fee-check" ${paid?'checked':''} onchange="toggleRekapLunas('${s.id}',this.checked)"></td>`;
+    const lunasCell = `<td style="text-align:center;white-space:nowrap" onclick="event.stopPropagation()">
+      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:11.5px;color:${paid ? 'var(--success)' : 'var(--muted)'};font-weight:600">
+        <input type="checkbox" class="fee-check lunas-check" ${paid?'checked':''} onchange="toggleRekapLunas('${s.id}',this.checked)">${paid ? 'Lunas' : ''}</label></td>`;
+    const paidCls = paid ? ' paid-row' : '';
     const guru = s.guru ? `<span class="guru-pill">${s.guru}</span>` : '<span style="color:#b9a6d2">—</span>';
     if (!e) {
-      return `<tr class="empty-row" onclick="openRekapEdit('${s.id}')"><td>${i+1}</td><td><b style="color:var(--ink)">${s.nama}</b></td><td>${guru}</td>
+      return `<tr class="empty-row${paidCls}" onclick="openRekapEdit('${s.id}')"><td>${i+1}</td><td><b style="color:var(--ink)">${s.nama}</b></td><td>${guru}</td>
         <td class="num">${s.fee ? fmtNum(s.fee) : '—'}</td><td class="num">—</td><td><span class="jn none">belum ada invoice</span></td><td class="num">—</td><td class="num">—</td>${lunasCell}</tr>`;
     }
     const off = e.jenis === 'off';
     if (!off) { sumLes += e.lesson || 0; sumTr += e.transport || 0; sumLain += e.lain || 0; sumTot += e.total || 0; }
     const ket = [e.catatan].filter(Boolean).join(' · ');
-    return `<tr class="${off?'off-row':''}" onclick="openRekapEdit('${s.id}')">
+    return `<tr class="${off?'off-row':''}${paidCls}" onclick="openRekapEdit('${s.id}')">
       <td>${i+1}</td><td><b>${s.nama}</b></td><td>${guru}</td>
       <td class="num">${off ? '—' : fmtNum(e.lesson || 0)}</td>
       <td class="num">${off || !e.transport ? '—' : fmtNum(e.transport)}</td>
